@@ -64,8 +64,12 @@ main{padding:22px 0 60px}
 .sec{margin:26px 0 10px;font-size:26px}
 .hint{color:var(--mute);margin:0 0 14px}
 dialog{border:0;border-radius:18px;padding:0;max-width:640px;width:calc(100% - 24px);background:var(--card);color:var(--ink);max-height:90vh}
+dialog{overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;max-height:90dvh}
+body.lock{position:fixed;left:0;right:0;overflow:hidden}
 dialog::backdrop{background:#1a0710b3}
-.dh{background:var(--wine);color:#fff;padding:20px 22px}
+.dh{background:var(--wine);color:#fff;padding:14px 22px 20px;position:sticky;top:0;z-index:3}
+.dh .back{background:none;border:0;color:#fbeef2;font:600 16px/1 inherit;padding:6px 0;margin:0 0 8px;cursor:pointer;display:inline-flex;gap:4px;align-items:center}
+.dh .back:hover{text-decoration:underline}
 .dh h2{font-size:28px}.dh p{margin:6px 0 0;color:#efc9d5}
 .db{padding:18px 22px 22px}
 .kv{display:grid;grid-template-columns:9em minmax(0,1fr);gap:6px 12px;margin:0 0 16px}
@@ -165,9 +169,9 @@ dialog::backdrop{background:#1a0710b3}
  </section>
 </main>
 
-<dialog id="dDetail"><div class="dh"><h2 id="dtT"></h2><p id="dtS"></p></div><div class="db"><dl class="kv" id="dtKV"></dl><div class="btns"><button id="dtDrink">Fles gedronken</button><button class="ghost" id="dtPlus">Fles bijzetten</button><button class="ghost" id="dtEdit">Bewerken</button><button class="ghost" id="dtClose">Sluiten</button></div><h3 style="margin:20px 0 8px;font-size:18px">Gedronken</h3><div class="log" id="dtLog"></div></div></dialog>
+<dialog id="dDetail"><div class="dh"><button type="button" class="back" data-close aria-label="Terug">‹ Terug</button><h2 id="dtT"></h2><p id="dtS"></p></div><div class="db"><dl class="kv" id="dtKV"></dl><div class="btns"><button id="dtDrink">Fles gedronken</button><button class="ghost" id="dtPlus">Fles bijzetten</button><button class="ghost" id="dtEdit">Bewerken</button><button class="ghost" id="dtClose">Sluiten</button></div><h3 style="margin:20px 0 8px;font-size:18px">Gedronken</h3><div class="log" id="dtLog"></div></div></dialog>
 
-<dialog id="dDrink"><form id="fmDrink"><div class="dh"><h2>Fles gedronken</h2><p id="drS"></p></div><div class="db form">
+<dialog id="dDrink"><form id="fmDrink"><div class="dh"><button type="button" class="back" data-close aria-label="Terug">‹ Terug</button><h2>Fles gedronken</h2><p id="drS"></p></div><div class="db form">
  <label>Datum<input id="drDatum" type="date" required></label>
  <label>Aantal flessen<input id="drAantal" type="number" min="1" value="1" required></label>
  <div class="full"><span class="meta">Jouw beoordeling</span><br><span class="stars" id="drStars"></span></div>
@@ -175,7 +179,7 @@ dialog::backdrop{background:#1a0710b3}
  <div class="btns full"><button type="submit">Opslaan</button><button type="button" class="ghost" data-close>Annuleren</button></div>
 </div></form></dialog>
 
-<dialog id="dEdit"><form id="fmEdit"><div class="dh"><h2 id="edT">Wijn toevoegen</h2></div><div class="db form">
+<dialog id="dEdit"><form id="fmEdit"><div class="dh"><button type="button" class="back" data-close aria-label="Terug">‹ Terug</button><h2 id="edT">Wijn toevoegen</h2></div><div class="db form">
  <label>Wijndomein<input id="e_domein" required></label>
  <label>Wijn<input id="e_wijn" required></label>
  <label>Jaartal<input id="e_jaar" type="number" min="1900" max="2100"></label>
@@ -440,6 +444,16 @@ if(PW){$('login').hidden=true;$('who').textContent=ME?'Aangemeld als '+ME:'';api
 setInterval(()=>{if(PW&&!document.hidden&&!document.querySelector('dialog[open]'))api('laden').catch(()=>{})},60000);
 document.addEventListener('visibilitychange',()=>{if(PW&&!document.hidden)api('laden').catch(()=>{})});
 }
+// iPhone: veeg terug (of terugknop) sluit een open venster
+(()=>{let skip=false;
+ const P=HTMLDialogElement.prototype,show=P.showModal;
+ P.showModal=function(){if(!document.body.classList.contains('lock')){const y=scrollY;document.body.dataset.y=y;document.body.style.top=-y+'px';document.body.classList.add('lock')}show.call(this);if(!history.state?.dlg)history.pushState({dlg:1},'',location.href)};
+ document.querySelectorAll('dialog').forEach(d=>d.addEventListener('close',()=>setTimeout(()=>{
+  if(document.querySelector('dialog[open]'))return;
+  if(document.body.classList.contains('lock')){document.body.classList.remove('lock');document.body.style.top='';scrollTo(0,+document.body.dataset.y||0)}
+  if(history.state?.dlg){skip=true;history.back()}},60)));
+ addEventListener('popstate',()=>{if(skip){skip=false;return}document.querySelectorAll('dialog[open]').forEach(d=>d.close())});
+})();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>
