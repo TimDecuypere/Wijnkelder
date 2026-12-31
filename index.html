@@ -53,6 +53,8 @@ main{padding:22px 0 60px}
 .row{display:grid;grid-template-columns:8px minmax(0,1fr) auto auto;gap:14px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px 12px 0;cursor:pointer}
 .row.leeg{opacity:.55}
 .dot{align-self:stretch;border-radius:0 6px 6px 0}
+.th{float:left;width:30px;height:46px;object-fit:contain;margin:0 10px 0 0}
+#dtFoto{text-align:center;margin:0 0 12px}#dtFoto img{max-width:100%;max-height:260px;object-fit:contain;border-radius:10px;display:block;margin:0 auto 8px}#dtFoto button{font-size:14px;padding:6px 12px;min-height:0}
 .Rood{background:#7d1a39}.Wit{background:#e6c35c}.Rosé{background:#f19bb3}
 .nm{font-weight:600}.nm small{font-weight:400;color:var(--mute)}
 .meta{color:var(--mute);font-size:14px}
@@ -171,7 +173,7 @@ button.hb:hover .n{text-decoration:underline}
   <div class="bar">
    <span class="grow" id="cnt"></span>
    <label class="meta"><input id="fLeeg" type="checkbox" style="width:auto;min-height:0"> ook op (0 flessen)</label>
-      <button id="bNieuw">Wijn toevoegen</button>
+      <button id="bFotos" class="ghost" hidden>Vivino-foto's ophalen</button><button id="bNieuw">Wijn toevoegen</button>
   </div>
   <div class="list" id="list"><p class="status">Laden…</p></div>
  </section>
@@ -205,7 +207,7 @@ button.hb:hover .n{text-decoration:underline}
  </section>
 </main>
 
-<dialog id="dDetail"><div class="dh"><button type="button" class="back" data-close aria-label="Terug">‹ Terug</button><h2 id="dtT"></h2><p id="dtS"></p></div><div class="db"><dl class="kv" id="dtKV"></dl><div class="btns"><button id="dtDrink">Fles gedronken</button><button class="ghost" id="dtPlus">Fles bijzetten</button><button class="ghost" id="dtEdit">Bewerken</button><button class="ghost" id="dtClose">Sluiten</button></div><h3 style="margin:20px 0 8px;font-size:18px">Gedronken</h3><div class="log" id="dtLog"></div></div></dialog>
+<dialog id="dDetail"><div class="dh"><button type="button" class="back" data-close aria-label="Terug">‹ Terug</button><h2 id="dtT"></h2><p id="dtS"></p></div><div class="db"><div id="dtFoto"></div><dl class="kv" id="dtKV"></dl><div class="btns"><button id="dtDrink">Fles gedronken</button><button class="ghost" id="dtPlus">Fles bijzetten</button><button class="ghost" id="dtEdit">Bewerken</button><button class="ghost" id="dtClose">Sluiten</button></div><h3 style="margin:20px 0 8px;font-size:18px">Gedronken</h3><div class="log" id="dtLog"></div></div></dialog>
 
 <dialog id="dDrink"><form id="fmDrink"><div class="dh"><button type="button" class="back" data-close aria-label="Terug">‹ Terug</button><h2>Fles gedronken</h2><p id="drS"></p></div><div class="db form">
  <label>Datum<input id="drDatum" type="date" required></label>
@@ -296,7 +298,7 @@ function expand(q){return norm(q).split(/[^a-z0-9]+/).filter(t=>t.length>2&&!STO
 
 function rowHtml(w,extra=''){
  const[sc,sl]=status(w);const pl=w.locatie?(PLAATS[w.locatie]||w.locatie):'';
- return `<div class="row${w.aantal>0?'':' leeg'}" tabindex="0" data-id="${esc(w.id)}"><i class="dot ${esc(w.kleur)}"></i><div><div class="nm">${esc(naam(w))} <small>${esc(w.jaar||'')}</small></div><div class="meta">${esc([w.streek,w.land].filter(Boolean).join(', '))}${pl?' · '+esc(pl):''}<span class="chip c-${sc}">${esc(sl)}</span>${(()=>{const r=avg(w.id);return (r?` <span class="rate">★ ${r.v.toFixed(1)}</span>`:'')+(w.vivino?` <span class="meta">Vivino ${esc(w.vivino.toFixed(1))}</span>`:'')+(()=>{const o=scores(w);if(o.WA)return ` <span class="crit">WA ${fmtS(o.WA)}</span>`;const k=Object.keys(o).sort((a,b)=>o[b]-o[a])[0];return k?` <span class="crit">${k==='av'?(/av/i.test(w.score)?'gem. ':''):k+' '}${fmtS(o[k])}</span>`:''})()})()}</div>${extra}</div><div class="cnt">${esc(w.aantal||0)}<span>fles${w.aantal==1?'':'sen'}</span></div><div class="act">${w.aantal>0?`<button class="small" data-drink="${esc(w.id)}">Gedronken</button>`:''}</div></div>`;
+ return `<div class="row${w.aantal>0?'':' leeg'}" tabindex="0" data-id="${esc(w.id)}"><i class="dot ${esc(w.kleur)}"></i><div>${fotoU(w)?`<img class="th" loading="lazy" alt="" onerror="this.remove()" src="${esc(fotoU(w))}">`:''}<div class="nm">${esc(naam(w))} <small>${esc(w.jaar||'')}</small></div><div class="meta">${esc([w.streek,w.land].filter(Boolean).join(', '))}${pl?' · '+esc(pl):''}<span class="chip c-${sc}">${esc(sl)}</span>${(()=>{const r=avg(w.id);return (r?` <span class="rate">★ ${r.v.toFixed(1)}</span>`:'')+(w.vivino?` <span class="meta">Vivino ${esc(w.vivino.toFixed(1))}</span>`:'')+(()=>{const o=scores(w);if(o.WA)return ` <span class="crit">WA ${fmtS(o.WA)}</span>`;const k=Object.keys(o).sort((a,b)=>o[b]-o[a])[0];return k?` <span class="crit">${k==='av'?(/av/i.test(w.score)?'gem. ':''):k+' '}${fmtS(o[k])}</span>`:''})()})()}</div>${extra}</div><div class="cnt">${esc(w.aantal||0)}<span>fles${w.aantal==1?'':'sen'}</span></div><div class="act">${w.aantal>0?`<button class="small" data-drink="${esc(w.id)}">Gedronken</button>`:''}</div></div>`;
 }
 const all=()=>Object.values(wines);
 function renderStats(){
@@ -373,6 +375,7 @@ function openDetail(id){
  const w=wines[id];if(!w)return;cur=id;
  $('dtT').textContent=naam(w);
  $('dtS').textContent=[w.jaar,w.kleur,w.streek,w.land].filter(Boolean).join(' · ');
+ $('dtFoto').innerHTML=(fotoU(w)?`<img onerror="this.remove()" alt="Fles ${esc(naam(w))}" src="${esc(fotoU(w))}">`:'');
  const p=pairing(w),[,sl]=status(w),v=vint(w),i=INFO[w.id],[tmp,dec]=serve(w),r=avg(w.id);
  const kv=[['Flessen',w.aantal+(w.locatie?' · '+(PLAATS[w.locatie]||w.locatie):'')],['Drinkstatus',sl],['Drinkvenster',w.drinkvenster],['Bewaren tot',w.bewarenTxt||w.bewarenTot],['Jaargang',v],['Druiven',w.druiven],['Score (tekst)',w.score],['Vivino',w.vivino?w.vivino.toFixed(1)+' / 5':''],['Onze beoordeling',r?starTxt(r.v)+' ('+r.v.toFixed(1)+', '+r.n+'×)':''],['Schenken',tmp],['Decanteren',dec],['Prijs betaald',w.prijsBetaald!=null?'€ '+w.prijsBetaald:''],['Marktprijs',w.prijsMarkt!=null?'€ '+w.prijsMarkt:''],['Notitie',w.notitie]].filter(r=>r[1]!=null&&r[1]!=='');
  const bars=i?[['Licht','Vol',i.b],...(w.kleur!=='Wit'?[['Zacht','Tanninerijk',i.t]]:[]),['Droog','Zoet',i.s],['Zacht','Fris',i.a]]:[];
@@ -407,7 +410,7 @@ function prep(w){
  return w;
 }
 function setData(d){
- if(!d)return;const n={},l={};d.wines.forEach(w=>n[w.id]=prep(w));d.log.forEach(x=>l[x.id]=x);wines=n;logs=l;loaded=true;renderAll();
+ if(!d)return;const n={},l={};d.wines.forEach(w=>n[w.id]=prep(w));d.log.forEach(x=>l[x.id]=x);wines=n;logs=l;loaded=true;renderAll();fotoKnop();
 }
 /* ---- De kelder in beeld (infographics) ---- */
 const IGK={Rood:'var(--red)',Wit:'var(--wit)','Rosé':'var(--ros)'};
@@ -500,6 +503,14 @@ function beeldKlik(t){
 }
 const API_URL='';// optioneel: plak hier je web-app-link (eindigt op /exec)
 let API=API_URL;
+const fotoU=w=>/^https:\/\//.test(String(w.foto||''))?w.foto:'';
+const fotoTodo=()=>Object.values(wines).filter(w=>!w.foto&&/vivino\.com\/.*\/w\/\d+/.test(String(w.vivLink||''))).length;
+function fotoKnop(){const b=$('bFotos');if(b)b.hidden=!fotoTodo()}
+$('bFotos').addEventListener('click',async()=>{const b=$('bFotos');b.disabled=true;
+ try{let rest=fotoTodo();while(rest>0){b.textContent=`Foto's ophalen… (nog ${rest})`;const d=await api('fotosOphalen',25);const nu=fotoTodo();if(nu>=rest)break;rest=nu}
+  toast(rest?`Niet alle foto's gevonden (${rest} over).`:"Alle Vivino-foto's opgehaald.")}
+ catch(e){toast(/Onbekend/.test(String(e?.message))?"Werk eerst Code.gs bij (zie uitleg).":"Foto's ophalen lukte niet: "+String(e?.message||e).slice(0,100))}
+ b.disabled=false;b.textContent="Vivino-foto's ophalen";fotoKnop()});
 function api(fn,...args){
  if(!API)return Promise.reject(new Error('Geen web-app-link ingesteld'));
  return fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({pw:PW,fn,args})})
