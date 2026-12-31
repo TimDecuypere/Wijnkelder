@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Wijnkelder">
+<meta name="theme-color" content="#5a0f26">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<title>Rudi's wijnkelder</title>
+<meta name="x" content="Een gedeelde wijnkelder-app in het Nederlands: een doorzoekbare lijst van alle flessen met land, streek, jaargang, drinkvenster en voedselcombinaties. Je klikt aan welke fles wanneer gedronken is, waarna de voorraad daalt, en krijgt suggesties voor wat nu op dronk is of past bij een gerecht. Lijkt op een kelderboek of wijninventaris met logboek en Excel-export.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,650&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbf8f6,#140a0d);--card:light-dark(#fff,#1f1115);--ink:light-dark(#22141a,#f3e9ec);--mute:light-dark(#6f5b62,#b9a3aa);--line:light-dark(#eadfe2,#3a2329);--wine:#5a0f26;--wine2:light-dark(#7d1a39,#e27a9a);--acc:#e0457b;--ok:light-dark(#2f6b3a,#8fd19b);--warn:light-dark(#9a5b00,#f2b45c);--bad:light-dark(#a3122f,#ff8fa5)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:650;line-height:1.08;margin:0}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer;border:0;border-radius:10px;min-height:44px;padding:0 16px;background:var(--wine2);color:light-dark(#fff,#2a0a14);font-weight:600}
+button.ghost{background:transparent;color:var(--wine2);border:1.5px solid currentColor}
+button.small{min-height:36px;padding:0 12px;font-size:14px}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,.row:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+input,select,textarea{background:var(--card);border:1.5px solid var(--line);border-radius:10px;min-height:44px;padding:8px 12px;width:100%}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+header{background:var(--wine);color:#fbeef2;padding:calc(28px + env(safe-area-inset-top)) 0 0}
+main.wrap{padding-bottom:calc(60px + env(safe-area-inset-bottom))}.toast{bottom:calc(20px + env(safe-area-inset-bottom))}
+.login{padding-top:calc(16px + env(safe-area-inset-top))}
+header h1{font-size:clamp(32px,5vw,50px)}
+.sub{color:#e9c3cf;margin:6px 0 20px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px;margin-bottom:20px}
+.stat b{display:block;font:650 clamp(28px,4vw,40px)/1.05 Fraunces,serif;color:#fff}
+.stat span{color:#e9c3cf;font-size:14px}
+.kleurbar{display:flex;height:14px;border-radius:7px;overflow:hidden;margin-bottom:8px;background:#3d0a1a}
+.kleurbar i{display:block}
+.legend{display:flex;gap:18px;flex-wrap:wrap;font-size:14px;color:#e9c3cf;padding-bottom:18px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+nav{display:flex;gap:4px;overflow-x:auto}
+nav a{flex:none;color:#f3d6df;text-decoration:none;padding:12px 16px;border-radius:12px 12px 0 0;font-weight:600;white-space:nowrap}
+nav a[aria-current=page]{background:var(--bg);color:var(--ink)}
+main{padding:22px 0 60px}
+@media(max-width:600px){nav{gap:0;margin:0 -16px;padding:0 8px}nav a{padding:10px 10px;font-size:15px}.legend{gap:4px 14px}.bar span.grow{flex:1 1 100%;order:-1}.bar label{white-space:nowrap}.row .act button{width:100%}}
+.tools{display:grid;grid-template-columns:minmax(0,2fr) repeat(4,minmax(0,1fr));gap:10px;margin-bottom:12px}
+@media(max-width:800px){.tools{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.tools #q{grid-column:1/-1}}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.bar .grow{flex:1;color:var(--mute);font-size:14px}
+.list{display:grid;gap:8px}
+.row{display:grid;grid-template-columns:8px minmax(0,1fr) auto auto;gap:14px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px 12px 0;cursor:pointer}
+.row.leeg{opacity:.55}
+.dot{align-self:stretch;border-radius:0 6px 6px 0}
+.Rood{background:#7d1a39}.Wit{background:#e6c35c}.Rosé{background:#f19bb3}
+.nm{font-weight:600}.nm small{font-weight:400;color:var(--mute)}
+.meta{color:var(--mute);font-size:14px}
+.cnt{text-align:center;font:650 24px/1 Fraunces,serif;min-width:52px}
+.cnt span{display:block;font:500 12px Inter,sans-serif;color:var(--mute)}
+.chip{display:inline-block;font-size:13px;font-weight:600;padding:2px 9px;border-radius:999px;border:1px solid currentColor;margin-left:6px;white-space:nowrap}
+.c-over{color:var(--bad)}.c-nu{color:var(--warn)}.c-op{color:var(--ok)}.c-wacht,.c-onb{color:var(--mute)}
+@media(max-width:600px){.row{grid-template-columns:8px minmax(0,1fr) auto}.row .act{grid-column:2/-1}}
+.sec{margin:26px 0 10px;font-size:26px}
+.hint{color:var(--mute);margin:0 0 14px}
+dialog{border:0;border-radius:18px;padding:0;max-width:640px;width:calc(100% - 24px);background:var(--card);color:var(--ink);max-height:90vh}
+dialog::backdrop{background:#1a0710b3}
+.dh{background:var(--wine);color:#fff;padding:20px 22px}
+.dh h2{font-size:28px}.dh p{margin:6px 0 0;color:#efc9d5}
+.db{padding:18px 22px 22px}
+.kv{display:grid;grid-template-columns:9em minmax(0,1fr);gap:6px 12px;margin:0 0 16px}
+.kv dt{color:var(--mute)}.kv dd{margin:0;white-space:pre-line}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.form{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 12px}
+.form label{display:grid;gap:4px;font-size:14px;color:var(--mute)}
+.form .full{grid-column:1/-1}
+@media(max-width:520px){.form{grid-template-columns:minmax(0,1fr)}}
+.log{display:grid;gap:6px}
+.logr{display:grid;grid-template-columns:7em minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 12px 10px 18px;border-radius:12px;display:none;gap:12px;align-items:center;z-index:9;max-width:calc(100% - 24px)}
+.toast.on{display:flex}.toast button{background:var(--acc);min-height:36px}
+.status{color:var(--mute);padding:30px 0;text-align:center}
+.pair{font-size:14px;color:var(--mute);margin-top:2px}
+.vint{font-weight:600;color:var(--wine2)}
+.prof{display:grid;gap:8px;margin:4px 0 16px}.pr{display:grid;grid-template-columns:6.5em minmax(0,1fr) 6.5em;gap:10px;align-items:center;font-size:14px;color:var(--mute)}.pr span:last-child{text-align:right}
+.track{position:relative;height:8px;border-radius:4px;background:var(--line)}.track i{position:absolute;top:-4px;width:16px;height:16px;border-radius:50%;background:var(--wine2);transform:translateX(-50%)}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 16px}.tags span{background:var(--line);border-radius:999px;padding:3px 10px;font-size:14px}
+.stars{display:inline-flex;gap:2px}.stars button{background:none;color:var(--warn);min-height:36px;padding:0 4px;font-size:22px;line-height:1}.stars button.off{color:var(--line)}
+.rate{color:var(--warn);font-weight:600;white-space:nowrap}
+.h3{font:600 18px/1.2 Fraunces,serif;margin:18px 0 8px}
+.crit{font-size:13px;font-weight:600;color:var(--ink);background:var(--line);border-radius:6px;padding:1px 7px;white-space:nowrap}
+.critg{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px;margin:0 0 16px}.critg div{border:1px solid var(--line);border-radius:10px;padding:8px 10px}.critg b{display:block;font:650 24px/1 Fraunces,serif}.critg span{font-size:13px;color:var(--mute)}.critg .wa{border-color:var(--wine2)}
+.cats{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}.cats button{min-height:36px;padding:0 12px;font-size:14px;font-weight:500;background:var(--card);color:var(--ink);border:1.5px solid var(--line)}.cats button[aria-pressed=true]{background:var(--wine2);border-color:var(--wine2);color:light-dark(#fff,#2a0a14)}
+.cat{display:inline-block;border:1.5px solid var(--wine2);color:var(--wine2);border-radius:999px;padding:2px 10px;font-size:14px;font-weight:600}
+.tl{position:relative;height:10px;border-radius:5px;background:var(--line);margin:6px 0 2px}.tl i{position:absolute;top:0;bottom:0;border-radius:5px;background:color-mix(in srgb,var(--wine2) 35%,transparent)}.tl b{position:absolute;top:0;bottom:0;border-radius:5px;background:var(--wine2)}.tl u{position:absolute;top:-4px;width:2px;height:18px;background:var(--ink)}
+.tll{display:flex;justify-content:space-between;font-size:12px;color:var(--mute)}
+.login{position:fixed;inset:0;background:var(--wine);display:grid;place-items:center;z-index:20;padding:16px}
+.login[hidden]{display:none}.login form{background:var(--card);border-radius:18px;padding:26px;max-width:380px;width:100%;display:grid;gap:12px}
+.login h1{font-size:34px;color:var(--wine2)}.login label{display:grid;gap:4px;font-size:14px;color:var(--mute)}.err{color:var(--bad);min-height:1.2em;margin:0}
+.who{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:flex-end;color:#e9c3cf;font-size:14px;margin:-6px 0 14px}.who span{margin-right:auto}.who button{white-space:nowrap}.who button{min-height:32px;padding:0 10px;font-size:13px;background:transparent;border:1px solid #e9c3cf;color:#e9c3cf}
+</style>
+</head>
+<body>
+<div class="login" id="login"><form id="fmLogin"><h1>Rudi's wijnkelder</h1><p class="meta" style="margin:0">Geef het wachtwoord van de kelder en je naam, zodat het logboek weet wie een fles opende.</p>
+<label>Je naam<input id="lgNaam" autocomplete="name" required></label>
+<label id="lgApiWrap" hidden>Web-app-link (eenmalig, eindigt op /exec)<input id="lgApi" type="url" inputmode="url" autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec"></label>
+<label>Wachtwoord<input id="lgPw" type="password" autocomplete="current-password" required></label>
+<p class="err" id="lgErr"></p><button id="lgBtn" type="submit">Openen</button></form></div>
+<header>
+ <div class="wrap">
+  <h1>Rudi's wijnkelder</h1>
+  <p class="sub" id="sub">De kelder wordt geladen…</p>
+  <div class="who"><span id="who"></span><button id="bUit" type="button">Afmelden</button></div>
+  <div class="stats">
+   <div class="stat"><b id="sFl">–</b><span>flessen in de kelder</span></div>
+   <div class="stat"><b id="sWi">–</b><span>verschillende wijnen</span></div>
+   <div class="stat"><b id="sNu">–</b><span>flessen nu of bijna over piek</span></div>
+   <div class="stat"><b id="sWa">–</b><span>waarde (betaald)</span></div>
+  </div>
+  <div class="kleurbar" id="kbar"></div>
+  <div class="legend" id="kleg"></div>
+  <nav id="nav">
+   <a href="#kelder">Kelder</a><a href="#drinken">Nu drinken</a><a href="#eten">Bij het eten</a><a href="#logboek">Logboek</a>
+  </nav>
+ </div>
+</header>
+<main class="wrap">
+ <section id="v-kelder">
+  <div class="tools">
+   <input id="q" type="search" placeholder="Zoek op wijn, domein, streek, druif…" aria-label="Zoeken">
+   <select id="fKleur" aria-label="Kleur"><option value="">Alle kleuren</option><option>Rood</option><option>Wit</option><option>Rosé</option></select>
+   <select id="fLand" aria-label="Land"><option value="">Alle landen</option></select>
+   <select id="fStatus" aria-label="Drinkstatus"><option value="">Elke drinkstatus</option><option value="over">Over piek</option><option value="nu">Nu drinken</option><option value="op">Op dronk</option><option value="wacht">Nog bewaren</option><option value="onb">Onbekend</option></select>
+   <select id="fSort" aria-label="Sorteren"><option value="land">Sorteer: land en streek</option><option value="jaar">Sorteer: jaartal (oudste eerst)</option><option value="tot">Sorteer: drinken vóór</option><option value="aantal">Sorteer: meeste flessen</option><option value="prijs">Sorteer: duurste eerst</option><option value="score">Sorteer: hoogste score</option><option value="wa">Sorteer: Wine Advocate</option></select>
+  </div>
+  <div class="bar">
+   <span class="grow" id="cnt"></span>
+   <label class="meta"><input id="fLeeg" type="checkbox" style="width:auto;min-height:0"> ook op (0 flessen)</label>
+      <button id="bNieuw">Wijn toevoegen</button>
+  </div>
+  <div class="list" id="list"><p class="status">Laden…</p></div>
+ </section>
+
+ <section id="v-drinken" hidden>
+  <h2 class="sec">Nu drinken</h2>
+  <p class="hint">Flessen die over hun drinkvenster zijn of het einde ervan dit of volgend jaar bereiken. Bovenaan wat het dringendst is.</p>
+  <div class="list" id="listNu"></div>
+  <h2 class="sec">Op dronk</h2>
+  <p class="hint">Binnen hun drinkvenster, met nog wat marge.</p>
+  <div class="list" id="listOp"></div>
+ </section>
+
+ <section id="v-eten" hidden>
+  <h2 class="sec">Wat past bij het eten?</h2>
+  <p class="hint">Kies een soort gerecht of typ zelf iets, bijvoorbeeld "lamsbout" of "pasta met truffel". Je krijgt passende flessen uit je eigen kelder, met wat op dronk is bovenaan.</p>
+  <div class="cats" id="cats"></div>
+  <input id="dish" type="search" placeholder="Of typ een gerecht: lamsbout, zalm, kaasplank…" aria-label="Gerecht" style="margin-bottom:14px">
+  <div class="list" id="listEten"></div>
+ </section>
+
+ <section id="v-logboek" hidden>
+  <h2 class="sec">Logboek</h2>
+  <p class="hint">Elke geopende fles, met datum en wie hem aanklikte. Een vergissing ongedaan maken zet de fles terug in de kelder.</p>
+  <div class="log" id="log"></div>
+ </section>
+</main>
+
+<dialog id="dDetail"><div class="dh"><h2 id="dtT"></h2><p id="dtS"></p></div><div class="db"><dl class="kv" id="dtKV"></dl><div class="btns"><button id="dtDrink">Fles gedronken</button><button class="ghost" id="dtPlus">Fles bijzetten</button><button class="ghost" id="dtEdit">Bewerken</button><button class="ghost" id="dtClose">Sluiten</button></div><h3 style="margin:20px 0 8px;font-size:18px">Gedronken</h3><div class="log" id="dtLog"></div></div></dialog>
+
+<dialog id="dDrink"><form id="fmDrink"><div class="dh"><h2>Fles gedronken</h2><p id="drS"></p></div><div class="db form">
+ <label>Datum<input id="drDatum" type="date" required></label>
+ <label>Aantal flessen<input id="drAantal" type="number" min="1" value="1" required></label>
+ <div class="full"><span class="meta">Jouw beoordeling</span><br><span class="stars" id="drStars"></span></div>
+ <label class="full">Notitie (gelegenheid, met wie, hoe was hij?)<textarea id="drNot" rows="3"></textarea></label>
+ <div class="btns full"><button type="submit">Opslaan</button><button type="button" class="ghost" data-close>Annuleren</button></div>
+</div></form></dialog>
+
+<dialog id="dEdit"><form id="fmEdit"><div class="dh"><h2 id="edT">Wijn toevoegen</h2></div><div class="db form">
+ <label>Wijndomein<input id="e_domein" required></label>
+ <label>Wijn<input id="e_wijn" required></label>
+ <label>Jaartal<input id="e_jaar" type="number" min="1900" max="2100"></label>
+ <label>Kleur<select id="e_kleur"><option>Rood</option><option>Wit</option><option>Rosé</option></select></label>
+ <label>Land<input id="e_land" list="landen"></label>
+ <label>Streek<input id="e_streek"></label>
+ <label class="full">Druiven<input id="e_druiven"></label>
+ <label>Aantal flessen<input id="e_aantal" type="number" min="0" value="1"></label>
+ <label>Plaats<input id="e_locatie" list="plaatsen" placeholder="F, K, R of Kist"></label>
+ <label>Prijs betaald (€)<input id="e_prijsBetaald" type="number" step="0.01" min="0"></label>
+ <label>Marktprijs (€)<input id="e_prijsMarkt" type="number" step="0.01" min="0"></label>
+ <label>Drinkvenster<input id="e_drinkvenster" placeholder="2026-2035"></label>
+ <label>Bewaren tot<input id="e_bewarenTot" type="number" min="1900" max="2100"></label>
+ <label>Score<input id="e_score" placeholder="RP95, JS94"></label>
+ <label>Vivino-score<input id="e_vivino" type="number" step="0.1" min="0" max="5" placeholder="4.2"></label>
+ <label class="full">Food pairing<textarea id="e_pairing" rows="2"></textarea></label>
+ <label class="full">Notitie<textarea id="e_notitie" rows="2"></textarea></label>
+ <div class="btns full"><button type="submit">Opslaan</button><button type="button" class="ghost" data-close>Annuleren</button><button type="button" class="ghost" id="edDel" hidden>Verwijderen</button></div>
+</div></form></dialog>
+<datalist id="landen"></datalist><datalist id="plaatsen"><option value="F">Frigo</option><option value="K">Kelder</option><option value="R"></option><option value="Kist"></option></datalist>
+<div class="toast" id="toast" role="status"><span id="tMsg"></span><button id="tUndo" hidden>Ongedaan maken</button></div>
+<script>
+{
+const VINT={"Piemonte":{"1961":0,"1964":0,"1967":0,"1971":0,"1978":0,"1970":1,"1974":1,"1962":2,"1965":2,"1968":2,"1969":2,"1979":2,"1960":3,"1963":3,"1966":3,"1972":3,"1973":3,"1975":3,"1976":3,"1977":3,"1982":0,"1985":0,"1989":0,"1990":0,"1996":0,"1999":0,"1988":1,"1997":1,"1998":1,"1980":2,"1986":2,"1993":2,"1995":2,"1981":3,"1983":3,"1984":3,"1987":3,"1991":3,"1992":3,"1994":3,"2001":0,"2004":0,"2006":0,"2010":0,"2013":0,"2016":0,"2019":0,"2000":1,"2005":1,"2007":1,"2008":1,"2009":1,"2015":1,"2003":2,"2011":2,"2012":2,"2014":2,"2017":2,"2018":2,"2002":3,"2021":0,"2020":1,"2022":2},"Rioja":{"1964":0,"1962":1,"1968":1,"1970":1,"1975":1,"1978":1,"1960":2,"1961":2,"1973":2,"1974":2,"1976":2,"1963":3,"1965":3,"1966":3,"1967":3,"1969":3,"1971":3,"1972":3,"1977":3,"1979":3,"1982":0,"1994":0,"1995":0,"1981":1,"1987":1,"1991":1,"1996":1,"1998":1,"1980":2,"1983":2,"1985":2,"1986":2,"1988":2,"1989":2,"1990":2,"1992":2,"1993":2,"1997":2,"1999":2,"1984":3,"2001":0,"2004":0,"2005":0,"2010":0,"2011":0,"2019":0,"2006":1,"2007":1,"2008":1,"2009":1,"2012":1,"2015":1,"2016":1,"2017":1,"2000":2,"2002":2,"2003":2,"2013":2,"2014":2,"2018":2,"2025":0,"2020":1,"2021":1,"2022":1,"2023":1,"2024":2},"Bordeaux":{"1961":0,"1964":0,"1962":1,"1966":1,"1970":1,"1975":1,"1967":2,"1971":2,"1976":2,"1978":2,"1979":2,"1960":3,"1963":3,"1965":3,"1968":3,"1969":3,"1972":3,"1973":3,"1974":3,"1977":3,"1982":0,"1986":0,"1989":0,"1990":0,"1996":0,"1998":0,"1983":1,"1985":1,"1988":1,"1995":1,"1981":2,"1994":2,"1999":2,"1980":3,"1984":3,"1987":3,"1991":3,"1992":3,"1993":3,"1997":3,"2000":0,"2005":0,"2009":0,"2010":0,"2015":0,"2016":0,"2018":0,"2019":0,"2001":1,"2003":1,"2008":1,"2012":1,"2014":1,"2002":2,"2004":2,"2006":2,"2007":2,"2011":2,"2017":2,"2013":3,"2020":0,"2022":0,"2023":1,"2021":2,"2024":3}};
+const INFO={"w001":{"b":4,"t":3,"s":1,"a":3,"ar":"zwarte bes, pruim, viooltje, vanille","dv":[2024,2032,2026,2030],"pc":"RLHKC"},"w002":{"b":4,"t":3,"s":1,"a":3,"ar":"braam, pruim, chocolade, kruidnagel","dv":[2024,2031,2025,2029],"pc":"RLWKH"},"w003":{"b":4,"t":4,"s":1,"a":4,"ar":"zwarte kers, viooltje, grafiet, kruiden","dv":[2025,2036,2028,2033],"pc":"RLWK"},"w004":{"b":4,"t":3,"s":1,"a":3,"ar":"pruim, zwarte kers, cacao, tabak","dv":[2023,2028,2024,2027],"pc":"RLCH"},"w005":{"b":4,"t":3,"s":1,"a":3,"ar":"zwarte pruim, braam, viooltje, mokka","pp":"Gegrilde steak, empanadas, BBQ, harde kazen","dv":[2025,2032,2026,2030],"pc":"RLCK"},"w006":{"b":4,"t":3,"s":1,"a":4,"ar":"rode bes, paprika, tabak, peper","pp":"Gegrild lam, varkenshaas met kruiden, gevogelte met paddenstoelen, geitenkaas","dv":[2025,2033,2027,2031],"pc":"LVGMJ"},"w007":{"b":4,"t":3,"s":1,"a":3,"ar":"braam, pruim, peper, aardse tonen","dv":[2024,2031,2026,2029],"pc":"RLHC"},"w008":{"b":5,"t":4,"s":1,"a":3,"ar":"cassis, ceder, munt, eucalyptus","pp":"Lamsrack, entrecote, rundsstoofpot, belegen kaas","dv":[2024,2036,2027,2033],"pc":"RLWK"},"w009":{"b":4,"t":3,"s":1,"a":3,"ar":"pruim, zwarte bes, peper, eik","dv":[2023,2032,2025,2030],"pc":"RLHK"},"w010":{"b":4,"t":3,"s":1,"a":3,"ar":"kers, pruim, kruiden, vanille","dv":[2022,2028,2023,2026],"pc":"RVCP"},"w011":{"b":5,"t":5,"s":1,"a":4,"ar":"cassis, ceder, grafiet, tabak","dv":[2030,2055,2035,2048],"pc":"RLWMK"},"w012":{"b":4,"t":4,"s":1,"a":3,"ar":"zwarte bes, pruim, ceder, aarde","dv":[2027,2040,2030,2036],"pc":"RLMK"},"w013":{"b":4,"t":4,"s":1,"a":4,"ar":"cassis, kers, potloodslijpsel, vanille","dv":[2026,2040,2029,2036],"pc":"RLWK"},"w014":{"b":4,"t":3,"s":1,"a":3,"ar":"rode bes, pruim, ceder, kruiden","dv":[2023,2032,2025,2029],"pc":"RLK"},"w015":{"b":4,"t":3,"s":1,"a":4,"ar":"zwarte kers, viooltje, ceder, tabak","dv":[2026,2036,2028,2033],"pc":"GLRM"},"w016":{"b":4,"t":4,"s":1,"a":4,"ar":"cassis, ceder, tabak, truffel","dv":[2026,2040,2028,2036],"pc":"LRGMK"},"w017":{"b":4,"t":3,"s":1,"a":3,"ar":"zwarte bes, pruim, ceder, aarde","dv":[2025,2036,2027,2033],"pc":"RLK"},"w018":{"b":5,"t":4,"s":1,"a":4,"ar":"cassis, tabak, aarde, rook, truffel","dv":[2023,2040,2026,2035],"pc":"LRWMK"},"w019":{"b":4,"t":4,"s":1,"a":4,"ar":"cassis, rook, grafiet, pruim","dv":[2024,2036,2026,2032],"pc":"LRWMK"},"w020":{"b":4,"t":3,"s":1,"a":3,"ar":"pruim, kers, truffel, leer","dv":[2022,2033,2024,2030],"pc":"LRGMK"},"w021":{"b":4,"t":4,"s":1,"a":3,"ar":"cassis, ceder, tabak, vanille","dv":[2024,2035,2026,2032],"pc":"RLWK"},"w022":{"b":4,"t":3,"s":1,"a":3,"ar":"pruim, kers, truffel, cacao","pp":"Eendenborst, kalfsvlees met paddenstoelen, lamsfilet, brie","dv":[2021,2030,2023,2028],"pc":"GLMQ"},"w023":{"b":3,"t":2,"s":1,"a":4,"ar":"kers, framboos, bosgrond, kruiden","dv":[2025,2032,2026,2030],"pc":"GMZWQ"},"w024":{"b":5,"t":3,"s":1,"a":3,"ar":"braam, garrigue, peper, zoethout","dv":[2021,2030,2023,2028],"pc":"RLWH"},"w025":{"b":4,"t":3,"s":1,"a":3,"ar":"braam, garrigue, peper, olijf","dv":[2025,2032,2026,2030],"pc":"LRHE"},"w026":{"b":4,"t":3,"s":1,"a":3,"ar":"kers, frambozenjam, garrigue, peper","dv":[2026,2042,2029,2038],"pc":"LRWH"},"w027":{"b":4,"t":3,"s":1,"a":3,"ar":"kers, aardbei, garrigue, zoethout","dv":[2027,2042,2030,2040],"pc":"LRWM"},"w028":{"b":5,"t":4,"s":1,"a":3,"ar":"braam, zwarte olijf, peper, viooltje","pp":"Lamsbout, wildstoofpot, entrecote met pepersaus, gerijpte kaas","dv":[2028,2042,2031,2038],"pc":"LWRK"},"w029":{"b":4,"t":3,"s":1,"a":3,"ar":"kers, garrigue, peper, kruiden","dv":[2025,2033,2026,2031],"pc":"LRHE"},"w030":{"b":4,"t":4,"s":1,"a":4,"ar":"zwarte kers, braam, aarde, kruiden","pp":"Gegrild lam, khachapuri, stoofvlees, kebab met kruiden","dv":[2026,2038,2028,2035],"pc":"LRHK"},"w031":{"b":4,"t":4,"s":1,"a":3,"ar":"cassis, kers, kruiden, eik","pp":"Lamskotelet, moussaka, gegrild rood vlees, feta uit de oven","dv":[2022,2028,2023,2026],"pc":"LRK"},"w032":{"b":4,"t":3,"s":1,"a":3,"ar":"zwarte kers, pruim, zoethout, kruiden","dv":[2024,2034,2026,2031],"pc":"PRLK"},"w033":{"b":4,"t":3,"s":1,"a":4,"ar":"kers, pruim, kruiden, aarde","dv":[2023,2030,2025,2028],"pc":"PRLK"},"w034":{"b":4,"t":4,"s":1,"a":4,"ar":"kers, roos, teer, truffel, leer","pp":"Truffelrisotto, wildstoofpot, ossobuco, gerijpte Parmezaan","dv":[2022,2032,2024,2030],"pc":"WMRK"},"w035":{"b":5,"t":5,"s":1,"a":5,"ar":"roos, kers, teer, zoethout","dv":[2029,2050,2034,2045],"pc":"WRMK"},"w036":{"b":4,"t":5,"s":1,"a":5,"ar":"kers, roos, kruiden, teer","dv":[2028,2042,2031,2038],"pc":"WRMK"},"w037":{"b":4,"t":5,"s":1,"a":5,"ar":"kers, roos, viooltje, teer","dv":[2028,2045,2031,2040],"pc":"WRMK"},"w038":{"b":4,"t":4,"s":1,"a":4,"ar":"gedroogde kers, roos, teer, leer","dv":[2022,2032,2024,2030],"pc":"WRMKP"},"w039":{"b":4,"t":4,"s":1,"a":4,"ar":"kers, roos, teer, tabak","dv":[2024,2036,2026,2033],"pc":"WRMKP"},"w040":{"b":5,"t":5,"s":1,"a":5,"ar":"kers, roos, zoethout, teer","dv":[2030,2045,2033,2042],"pc":"WRMK"},"w041":{"b":4,"t":4,"s":1,"a":4,"ar":"kers, roos, kruiden, teer","dv":[2026,2036,2028,2033],"pc":"WRMKP"},"w042":{"b":3,"t":2,"s":1,"a":5,"ar":"kers, pruim, viooltje, kruiden","dv":[2024,2029,2025,2028],"pc":"PVCMQ"},"w043":{"b":4,"t":5,"s":1,"a":5,"ar":"kers, roos, teer, kruiden","dv":[2030,2048,2033,2043],"pc":"WRMK"},"w044":{"b":4,"t":5,"s":1,"a":5,"ar":"kers, roos, teer, kruiden","pp":"Truffelpasta, wildstoofpot, brasato al Barolo, gerijpte Parmezaan","dv":[2030,2046,2033,2042],"pc":"WRMK"},"w045":{"b":4,"t":4,"s":1,"a":4,"ar":"kers, roos, kruiden, aarde","dv":[2025,2035,2027,2032],"pc":"WMRKP"},"w046":{"b":4,"t":4,"s":1,"a":4,"ar":"kers, roos, kruiden, viooltje","dv":[2027,2038,2029,2035],"pc":"WMRKP"},"w047":{"b":5,"t":5,"s":1,"a":5,"ar":"kers, roos, teer, tabak","pp":"Truffelgerechten, hertenkalf, ossobuco, gerijpte kaas","dv":[2031,2048,2034,2044],"pc":"WRMK"},"w048":{"b":4,"t":5,"s":1,"a":5,"ar":"kers, roos, kruiden, teer","pp":"Truffelpasta, wild, stoofvlees, paddenstoelenrisotto","dv":[2029,2042,2031,2038],"pc":"WRMK"},"w049":{"b":4,"t":5,"s":1,"a":5,"ar":"kers, viooltje, roos, teer","pp":"Truffelpasta, wild, stoofvlees, paddenstoelenrisotto","dv":[2028,2042,2030,2038],"pc":"WRMK"},"w050":{"b":3,"t":4,"s":1,"a":5,"ar":"kers, roos, ijzer, kruiden","pp":"Paddenstoelenrisotto, eend, kalfsvlees, gerijpte kaas","dv":[2027,2038,2029,2035],"pc":"GMRWK"},"w051":{"b":4,"t":4,"s":1,"a":5,"ar":"kers, roos, teer, gedroogde kruiden","pp":"Wildstoofpot, truffel, ossobuco, gerijpte kaas","dv":[2025,2040,2028,2036],"pc":"WRMK"},"w052":{"b":4,"t":5,"s":1,"a":5,"ar":"kers, roos, ijzer, teer","pp":"Hert, everzwijn, truffelgerechten, gerijpte kaas","dv":[2028,2045,2031,2040],"pc":"WRMK"},"w053":{"b":4,"t":4,"s":1,"a":5,"ar":"kers, roos, sinaasappelschil, kruiden","pp":"Wild, paddenstoelen, kalfsvlees, gerijpte kaas","dv":[2029,2042,2032,2038],"pc":"WMGK"},"w054":{"b":4,"t":2,"s":2,"a":3,"ar":"rijpe pruim, kersenjam, vanille, chocolade","pp":"Pizza, burgers, BBQ-ribs, pittige pasta","dv":[2024,2028,2025,2027],"pc":"PRHC"},"w055":{"b":3,"t":2,"s":1,"a":4,"ar":"kers, granaatappel, kruiden, bloemen","pp":"Tonijn, pasta alla norma, charcuterie, pizza","dv":[2024,2030,2025,2028],"pc":"ZPCE"},"w056":{"b":3,"t":3,"s":1,"a":4,"ar":"kers, rode bes, kruiden, tomatenblad","pp":"Pasta met tomatensaus, pizza, lasagne, pecorino","dv":[2023,2027,2024,2026],"pc":"PCK"},"w057":{"b":4,"t":4,"s":1,"a":4,"ar":"kers, pruim, leer, tabak","pp":"Bistecca alla fiorentina, wildstoofpot, ossobuco, pecorino","dv":[2027,2045,2030,2040],"pc":"RWLK"},"w058":{"b":4,"t":4,"s":1,"a":4,"ar":"kers, pruim, kruiden, aarde","pp":"Bistecca, lamsbout, wild, gerijpte pecorino","dv":[2026,2040,2028,2036],"pc":"RLWK"},"w059":{"b":4,"t":4,"s":1,"a":4,"ar":"kers, leer, tabak, kruiden","pp":"Bistecca, wildstoofpot, truffelpasta, gerijpte kaas","dv":[2024,2038,2026,2034],"pc":"RWLK"},"w060":{"b":4,"t":4,"s":1,"a":4,"ar":"kers, pruim, leer, aarde","pp":"Bistecca, lam, stoofvlees, gerijpte pecorino","dv":[2024,2036,2026,2032],"pc":"RLWK"},"w061":{"b":4,"t":4,"s":1,"a":4,"ar":"kers, pruim, kruiden, vanille","pp":"Bistecca, wild, ossobuco, gerijpte pecorino","dv":[2027,2040,2029,2036],"pc":"RWLK"},"w062":{"b":4,"t":4,"s":1,"a":4,"ar":"gedroogde kers, leer, tabak, kruiden","pp":"Pappardelle met wildragù, rundsstoofpot, lam, pecorino","dv":[2020,2030,2022,2027],"pc":"RWPK"},"w063":{"b":4,"t":4,"s":1,"a":4,"ar":"kers, viooltje, leer, kruiden","pp":"Pappardelle met wildragù, rundsstoofpot, lam, pecorino","dv":[2021,2032,2023,2029],"pc":"RWPK"},"w064":{"b":4,"t":4,"s":1,"a":4,"ar":"kers, kruiden, tabak, aarde","pp":"Pappardelle met wildragù, rundsstoofpot, lam, pecorino","dv":[2020,2028,2021,2026],"pc":"RWPK"},"w065":{"b":4,"t":4,"s":1,"a":3,"ar":"cassis, ceder, munt, vanille","pp":"Entrecote, lamsrack, stoofvlees, harde kaas","dv":[2025,2036,2027,2033],"pc":"RLK"},"w066":{"b":3,"t":3,"s":1,"a":4,"ar":"kers, viooltje, kruiden, aarde","pp":"Pasta met ragù, pizza, gegrild vlees, pecorino","dv":[2023,2031,2024,2029],"pc":"PRCK"},"w067":{"b":4,"t":4,"s":1,"a":4,"ar":"kers, pruim, leer, tabak","pp":"Stoofvlees, lam, pasta met wildragù, gerijpte kaas","dv":[2023,2035,2025,2032],"pc":"RLWK"},"w068":{"b":4,"t":3,"s":1,"a":4,"ar":"gedroogde kers, leer, tabak, truffel","pp":"Wildstoofpot, truffelpasta, lamsbout, gerijpte pecorino","dv":[2018,2030,2022,2028],"pc":"WRMK"},"w069":{"b":5,"t":5,"s":1,"a":4,"ar":"braam, pruim, kruiden, cacao","dv":[2028,2045,2031,2040],"pc":"WRLK"},"w070":{"b":5,"t":3,"s":1,"a":3,"ar":"pruim, zwarte kers, chocolade, vanille","pp":"Eendenborst, rundsfilet, paddenstoelen, zachte kaas","dv":[2026,2040,2028,2036],"pc":"RGMQ"},"w071":{"b":3,"t":2,"s":1,"a":4,"ar":"kers, framboos, bosgrond, kruiden","pp":"Eend, gevogelte, zalm, paddenstoelen","dv":[2025,2036,2027,2032],"pc":"GZMQ"},"w072":{"b":5,"t":5,"s":1,"a":4,"ar":"braam, pruim, kruiden, leer","pp":"Wildstoofpot, côte à l'os, truffel, gerijpte kaas","dv":[2030,2050,2034,2046],"pc":"WRLK"},"w073":{"b":5,"t":5,"s":1,"a":4,"ar":"braam, kers, kruiden, tabak","pp":"Wild, stoofvlees, lam, gerijpte kaas","dv":[2026,2038,2028,2034],"pc":"WRLK"},"w074":{"b":3,"t":3,"s":1,"a":4,"ar":"kers, rode bes, kruiden, viooltje","pp":"Pasta met ragù, gegrild vlees, charcuterie, pizza","dv":[2025,2031,2026,2029],"pc":"PCRV"},"w075":{"b":4,"t":4,"s":1,"a":4,"ar":"kers, pruim, kruiden, tabak","pp":"Gegrild lam, stoofvlees, pasta met ragù, halfharde kaas","dv":[2026,2035,2028,2032],"pc":"LRPK"},"w076":{"b":5,"t":5,"s":1,"a":4,"ar":"braam, pruim, kruiden, aarde","pp":"Wild, stoofvlees, lam, gerijpte kaas","dv":[2028,2042,2030,2038],"pc":"WRLK"},"w077":{"b":4,"t":3,"s":1,"a":3,"ar":"kers, rozijn, cacao, kruiden","pp":"Stoofvlees, lasagne, risotto met paddenstoelen, gerijpte kaas","dv":[2023,2030,2024,2028],"pc":"RPMK"},"w078":{"b":4,"t":2,"s":2,"a":3,"ar":"kersenjam, pruim, vanille, kruiden","pp":"Pasta, pizza, gegrild vlees, BBQ","dv":[2023,2027,2023,2026],"pc":"PRC"},"w079":{"b":4,"t":4,"s":1,"a":3,"ar":"cassis, pruim, kruiden, ceder","pp":"Lamskebab, gegrild rood vlees, mezze, stoofvlees","dv":[2022,2032,2024,2029],"pc":"LRHC"},"w080":{"b":4,"t":3,"s":1,"a":3,"ar":"zwarte bes, pruim, peper, vanille","pp":"Lamskebab, gegrild rood vlees, mezze, stoofvlees","dv":[2024,2036,2026,2033],"pc":"LRHC"},"w081":{"b":4,"t":3,"s":1,"a":3,"ar":"braam, pruim, kruiden, eik","dv":[2024,2034,2026,2031],"pc":"WRLHK"},"w082":{"b":3,"t":2,"s":1,"a":4,"ar":"kers, aardbei, kruiden, bosgrond","dv":[2022,2029,2023,2027],"pc":"GZMQ"},"w083":{"b":4,"t":3,"s":1,"a":3,"ar":"braam, pruim, kruiden, aarde","pp":"Varkenswang, gegrild vlees, stoofpot, chorizo","dv":[2023,2031,2025,2029],"pc":"VRCH"},"w084":{"b":4,"t":3,"s":1,"a":3,"ar":"braam, zwarte kers, pruim, chocolade","pp":"Stoofvlees, gegrild rood vlees, varkensvlees, BBQ","dv":[2023,2029,2024,2027],"pc":"RVCH"},"w085":{"b":5,"t":4,"s":1,"a":3,"ar":"braam, pruim, chocolade, kruiden","pp":"Lamsbout, wild, stoofvlees, gerijpte kaas","dv":[2025,2038,2028,2035],"pc":"LWRK"},"w086":{"b":4,"t":3,"s":1,"a":3,"ar":"braam, pruim, kruiden, vanille","pp":"Stoofvlees, gegrild rood vlees, varkensvlees, harde kaas","dv":[2024,2032,2025,2030],"pc":"RVK"},"w087":{"b":4,"t":3,"s":1,"a":3,"ar":"braam, pruim, kruiden, vanille","pp":"Stoofvlees, gegrild rood vlees, varkensvlees, harde kaas","dv":[2025,2033,2026,2031],"pc":"RVK"},"w088":{"b":4,"t":3,"s":1,"a":4,"ar":"zwarte kers, braam, viooltje, kruiden","dv":[2024,2032,2026,2030],"pc":"RWK"},"w089":{"b":4,"t":3,"s":1,"a":4,"ar":"rode bes, paprika, tabak, kruiden","pp":"Varkenshaas, gevogelte, gegrilde groenten, geitenkaas","dv":[2026,2035,2028,2033],"pc":"VGEJ"},"w090":{"b":2,"t":2,"s":1,"a":4,"ar":"kers, framboos, bloemen, kruiden","pp":"Charcuterie, tonijn, kip, gegrilde groenten","dv":[2024,2030,2025,2028],"pc":"CZGE"},"w091":{"b":5,"t":4,"s":1,"a":4,"ar":"cassis, ceder, tabak, munt","pp":"Lamsrack, entrecote, wild, gerijpte kaas","dv":[2027,2042,2030,2038],"pc":"LRWK"},"w092":{"b":4,"t":3,"s":1,"a":3,"ar":"pruim, kers, chocolade, munt","pp":"Eendenborst, rundsstoofpot, pasta, zachte kaas","dv":[2024,2030,2025,2028],"pc":"GRPQ"},"w093":{"b":4,"t":4,"s":1,"a":3,"ar":"cassis, braam, ceder, munt","pp":"Steak, lam, BBQ, harde kaas","dv":[2026,2034,2028,2032],"pc":"RLK"},"w094":{"b":4,"t":4,"s":1,"a":3,"ar":"cassis, koffie, ceder, braam","pp":"Steak, lam, BBQ, harde kaas","dv":[2025,2034,2027,2031],"pc":"RLK"},"w095":{"b":4,"t":4,"s":1,"a":4,"ar":"cassis, ceder, grafiet, kruiden","pp":"Steak, lamsrack, wild, harde kaas","dv":[2025,2033,2026,2031],"pc":"RLWK"},"w096":{"b":4,"t":3,"s":1,"a":3,"ar":"braam, peper, rook, viooltje","pp":"BBQ, lam, wild, kruidige gerechten","dv":[2024,2032,2026,2030],"pc":"RLWH"},"w097":{"b":3,"t":2,"s":1,"a":4,"ar":"kers, rook, vulkanische mineraliteit, kruiden","dv":[2025,2032,2026,2030],"pc":"LEMC"},"w098":{"b":4,"t":3,"s":1,"a":4,"ar":"braam, kers, peper, kruiden","dv":[2022,2030,2024,2028],"pc":"CEGL"},"w099":{"b":4,"t":4,"s":1,"a":4,"ar":"zwarte bes, pruim, kruiden, viooltje","dv":[2024,2033,2026,2031],"pc":"CEGL"},"w100":{"b":3,"t":3,"s":1,"a":4,"ar":"kers, viooltje, kruiden, mineraal","dv":[2025,2035,2027,2032],"pc":"RLMC"},"w101":{"b":3,"t":3,"s":1,"a":4,"ar":"kers, rode bes, kruiden, aarde","dv":[2024,2034,2026,2031],"pc":"GVWMC"},"w102":{"b":3,"t":2,"s":1,"a":4,"ar":"framboos, viooltje, kruiden, mineraal","dv":[2024,2034,2026,2031],"pc":"GMWC"},"w103":{"b":2,"t":2,"s":1,"a":4,"ar":"kers, framboos, bloemen, kruiden","dv":[2023,2029,2024,2027],"pc":"GCMA"},"w104":{"b":3,"t":3,"s":1,"a":4,"ar":"kers, viooltje, kruiden, steen","dv":[2024,2032,2025,2030],"pc":"GMCV"},"w105":{"b":4,"t":4,"s":1,"a":3,"ar":"kers, pruim, vanille, leer","dv":[2022,2030,2024,2028],"pc":"RLW"},"w106":{"b":4,"t":3,"s":1,"a":4,"ar":"zwarte kers, braam, kruiden, viooltje","dv":[2024,2032,2026,2030],"pc":"LRWM"},"w107":{"b":4,"t":3,"s":1,"a":3,"ar":"kers, braam, vanille, kruiden","pp":"Gegrild rood vlees, lam, iberico ham, manchego","dv":[2025,2030,2026,2029],"pc":"RLCK"},"w108":{"b":4,"t":4,"s":1,"a":3,"ar":"zwarte kers, pruim, vanille, cacao","pp":"Lam, entrecote, stoofvlees, manchego","dv":[2025,2035,2027,2032],"pc":"LRK"},"w109":{"b":3,"t":2,"s":1,"a":4,"ar":"kers, granaatappel, kruiden, mineraal","dv":[2024,2031,2025,2029],"pc":"LEMC"},"w110":{"b":3,"t":3,"s":1,"a":4,"ar":"kers, rode bes, kruiden, mineraal","pp":"Charcuterie, gevogelte, gegrilde groenten, tapas","dv":[2023,2029,2024,2027],"pc":"CGE"},"w111":{"b":3,"t":3,"s":1,"a":4,"ar":"kers, braam, kruiden, aarde","pp":"Charcuterie, gevogelte, varkensvlees, tapas","dv":[2023,2029,2024,2027],"pc":"CGVE"},"w112":{"b":5,"t":4,"s":1,"a":3,"ar":"zwarte kers, leisteen, gedroogde vijg, leer","pp":"Lamsbout, wild, stoofvlees, gerijpte manchego","dv":[2014,2028,2016,2026],"pc":"LWRK"},"w113":{"b":3,"t":3,"s":1,"a":5,"ar":"kers, leer, tabak, gedroogde kruiden","dv":[2024,2045,2027,2040],"pc":"LCMGK"},"w114":{"b":4,"t":3,"s":1,"a":4,"ar":"kers, aardbei, vanille, kruiden","dv":[2025,2040,2027,2036],"pc":"LRWK"},"w115":{"b":4,"t":3,"s":1,"a":4,"ar":"kers, braam, vanille, kruiden","dv":[2024,2034,2026,2031],"pc":"LRCK"},"w116":{"b":4,"t":3,"s":1,"a":4,"ar":"kers, vanille, leer, kruiden","dv":[2025,2038,2027,2034],"pc":"LRCK"},"w117":{"b":3,"t":3,"s":1,"a":4,"ar":"gedroogde kers, leer, tabak, vanille","pp":"Lamsbout, iberico, paddenstoelen, oude manchego","dv":[2015,2030,2018,2028],"pc":"LCMK"},"w118":{"b":4,"t":4,"s":1,"a":4,"ar":"zwarte kers, braam, cacao, grafiet","dv":[2026,2040,2029,2036],"pc":"RLMK"},"w119":{"b":4,"t":3,"s":1,"a":4,"ar":"gedroogde kers, leer, vanille, tabak","dv":[2018,2032,2020,2030],"pc":"LCMK"},"w120":{"b":3,"t":2,"s":1,"a":4,"ar":"gedroogde kers, leer, paddenstoelen, tabak","dv":[2008,2025,2010,2020],"pc":"LCMK"},"w121":{"b":3,"t":3,"s":1,"a":4,"ar":"kers, vanille, leer, kruiden","dv":[2022,2032,2024,2030],"pc":"LRCK"},"w122":{"b":4,"t":3,"s":1,"a":4,"ar":"kers, pruim, vanille, tabak","dv":[2023,2034,2025,2031],"pc":"LRCK"},"w123":{"b":4,"t":3,"s":1,"a":3,"ar":"braam, kers, vanille, kruiden","dv":[2025,2035,2027,2032],"pc":"LRWK"},"w124":{"b":3,"t":2,"s":1,"a":4,"ar":"gedroogde kers, leer, tabak, paddenstoelen","pp":"Lam, iberico, paddenstoelen, oude manchego","dv":[2008,2028,2012,2025],"pc":"LCMK"},"w125":{"b":4,"t":3,"s":1,"a":4,"ar":"kers, vanille, leer, kruiden","dv":[2023,2033,2025,2030],"pc":"LRCK"},"w126":{"b":3,"t":2,"s":1,"a":4,"ar":"gedroogde kers, leer, paddenstoelen, karamel","pp":"Gebraden lam, paddenstoelen, iberico, oude manchego","dv":[1990,2028,1998,2020],"pc":"LCMK"},"w127":{"b":3,"t":2,"s":1,"a":4,"ar":"gedroogde kers, leer, tabak, kruiden","pp":"Gebraden lam, paddenstoelen, iberico, oude manchego","dv":[2005,2026,2008,2022],"pc":"LCMK"},"w128":{"b":3,"t":2,"s":1,"a":4,"ar":"gedroogde kers, leer, tabak, vanille","pp":"Gebraden lam, paddenstoelen, iberico, oude manchego","dv":[2005,2026,2008,2022],"pc":"LCMK"},"w129":{"b":3,"t":3,"s":1,"a":5,"ar":"kers, aardbei, leer, kruiden","pp":"Lam, iberico, gevogelte met kruiden, manchego","dv":[2025,2042,2028,2038],"pc":"LCGK"},"w130":{"b":3,"t":2,"s":1,"a":4,"ar":"gedroogde kers, leer, tabak, truffel","pp":"Gebraden lam, paddenstoelen, iberico, oude manchego","dv":[1995,2032,2002,2028],"pc":"LCMK"},"w131":{"b":3,"t":2,"s":1,"a":4,"ar":"gedroogde kers, leer, paddenstoelen, kruiden","pp":"Gebraden lam, paddenstoelen, iberico, oude manchego","dv":[1980,2030,1985,2020],"pc":"LCMK"},"w132":{"b":3,"t":2,"s":1,"a":4,"ar":"gedroogde kers, tabak, leer, kruiden","pp":"Gebraden lam, paddenstoelen, iberico, oude manchego","dv":[1998,2030,2002,2026],"pc":"LCMK"},"w133":{"b":3,"t":2,"s":1,"a":4,"ar":"kers, framboos, kruiden, steen","pp":"Lam, gegrilde groenten, charcuterie, mediterrane keuken","dv":[2025,2032,2026,2030],"pc":"LECG"},"w134":{"b":5,"t":4,"s":1,"a":3,"ar":"cassis, braam, chocolade, vanille","dv":[2026,2038,2028,2034],"pc":"RLK"},"w135":{"b":5,"t":3,"s":2,"a":3,"ar":"braam, bosbes, chocolade, peper","dv":[2023,2029,2024,2027],"pc":"RVHC"},"w136":{"b":5,"t":4,"s":1,"a":3,"ar":"cassis, ceder, cacao, vanille","dv":[2022,2035,2025,2032],"pc":"RLK"},"w137":{"b":5,"t":4,"s":1,"a":3,"ar":"bosbes, braam, peper, chocolade","pp":"BBQ, gegrild rood vlees, wildstoofpot, harde kaas","dv":[2022,2036,2025,2032],"pc":"RWHK"},"w138":{"b":5,"t":3,"s":1,"a":3,"ar":"braam, peper, rook, olijf","pp":"BBQ, lam, wild, kruidige gerechten","dv":[2023,2032,2025,2030],"pc":"RLWH"},"w139":{"b":4,"t":0,"s":1,"a":4,"ar":"citroen, witte perzik, hazelnoot, vuursteen","dv":[2024,2032,2025,2030],"pc":"SFGQ"},"w140":{"b":3,"t":0,"s":1,"a":5,"ar":"citroen, groene appel, zout, vuursteen","dv":[2024,2033,2026,2031],"pc":"SFGQ"},"w141":{"b":2,"t":0,"s":1,"a":4,"ar":"citroen, peer, amandel, zeezout","dv":[2023,2026,2023,2025],"pc":"FSAE"},"w142":{"b":3,"t":0,"s":1,"a":4,"ar":"groene appel, witte peper, citrus, kruiden","dv":[2025,2034,2027,2032],"pc":"FEXV"},"w143":{"b":3,"t":0,"s":1,"a":5,"ar":"perzik, abrikoos, limoen, petroleum","pp":"Kreeft, Aziatische gerechten, varkensgebraad, Wiener Schnitzel","dv":[2020,2034,2023,2030],"pc":"SXVF"},"w144":{"b":3,"t":0,"s":1,"a":4,"ar":"appel, peer, boter, hazelnoot","dv":[2023,2030,2024,2028],"pc":"GFPQ"},"w145":{"b":3,"t":0,"s":2,"a":5,"ar":"limoen, perzik, honing, petroleum","dv":[2025,2042,2028,2038],"pc":"XSFV"},"w146":{"b":3,"t":0,"s":1,"a":5,"ar":"citrus, witte perzik, steen, bloemen","pp":"Zeevruchten, Aziatisch, zuurkool met vis, gevogelte","dv":[2027,2042,2030,2038],"pc":"SXFV"},"w147":{"b":3,"t":0,"s":1,"a":4,"ar":"appel, citroen, hazelnoot, mineraal","pp":"Comté, kip in roomsaus, zalm, gevogelte","dv":[2025,2032,2026,2030],"pc":"GFKQ"},"w148":{"b":3,"t":0,"s":1,"a":4,"ar":"appel, walnoot, citroen, kruiden","pp":"Comté, kip met morieljes, forel, risotto","dv":[2024,2032,2025,2030],"pc":"GKFM"},"w149":{"b":3,"t":0,"s":1,"a":5,"ar":"groene appel, walnoot, citroen, kruiden","pp":"Comté, kip in gele wijn, morieljes, zeevruchten","dv":[2025,2035,2027,2033],"pc":"GKMS"},"w150":{"b":4,"t":0,"s":4,"a":3,"ar":"druif, rozijn, noten, honing","pp":"Foie gras, blauwe kaas, notendessert, meloen","dv":[2023,2040,2024,2040],"pc":"DBK"},"w151":{"b":4,"t":0,"s":5,"a":4,"ar":"abrikoos, gedroogde vijg, honing, karamel","pp":"Foie gras, blauwe kaas, notentaart, gedroogd fruit","dv":[2024,2050,2026,2045],"pc":"DBK"},"w152":{"b":3,"t":0,"s":1,"a":4,"ar":"citrus, grapefruit, gras, was","dv":[2019,2026,2020,2024],"pc":"FSJE"},"w153":{"b":3,"t":0,"s":1,"a":4,"ar":"citrus, perzik, gras, toast","pp":"Gegrilde vis, kreeft, geitenkaas, asperges","dv":[2026,2040,2029,2036],"pc":"FSJG"},"w154":{"b":3,"t":0,"s":1,"a":4,"ar":"appel, citroen, boter, bloemen","dv":[2024,2030,2025,2028],"pc":"FGQ"},"w155":{"b":3,"t":0,"s":1,"a":4,"ar":"appel, peer, witte bloemen, citrus","dv":[2023,2028,2024,2027],"pc":"FGQA"},"w156":{"b":3,"t":0,"s":1,"a":4,"ar":"perzik, citroen, hazelnoot, steen","dv":[2023,2028,2024,2027],"pc":"FGSQ"},"w157":{"b":3,"t":0,"s":1,"a":4,"ar":"peer, citroen, witte bloemen, boter","dv":[2024,2029,2025,2028],"pc":"FGQA"},"w158":{"b":3,"t":0,"s":1,"a":4,"ar":"citroen, appel, hazelnoot, mineraal","dv":[2024,2031,2026,2030],"pc":"FGQS"},"w159":{"b":3,"t":0,"s":1,"a":5,"ar":"citroen, oester schelp, vuursteen, groene appel","pp":"Oesters, zeevruchten, gegrilde vis, geitenkaas","dv":[2027,2038,2029,2035],"pc":"SFJ"},"w160":{"b":2,"t":0,"s":1,"a":4,"ar":"druif, oranjebloesem, citrus, perzik","dv":[2024,2029,2025,2028],"pc":"AXDE"},"w161":{"b":2,"t":0,"s":1,"a":4,"ar":"druif, perzik, bloemen, citrus","dv":[2026,2040,2030,2038],"pc":"AXDQ"},"w162":{"b":3,"t":0,"s":4,"a":3,"ar":"abrikoos, honing, oranjebloesem, druif","dv":[2023,2040,2026,2035],"pc":"DBK"},"w163":{"b":4,"t":0,"s":4,"a":3,"ar":"gedroogde abrikoos, honing, noten, karamel","pp":"Foie gras, blauwe kaas, notendessert, crème brûlée","dv":[2014,2035,2018,2030],"pc":"DBK"},"w164":{"b":4,"t":0,"s":5,"a":3,"ar":"rozijn, honing, gekonfijte sinaasappel, noten","pp":"Foie gras, Roquefort, fruittaart, crème brûlée","dv":[2012,2035,2015,2030],"pc":"DBK"},"w165":{"b":4,"t":0,"s":1,"a":3,"ar":"witte perzik, peer, venkel, honing","dv":[2026,2034,2027,2031],"pc":"FSGQ"},"w166":{"b":4,"t":0,"s":1,"a":3,"ar":"abrikoos, honing, peer, kruiden","dv":[2026,2036,2028,2033],"pc":"SGFQ"},"w167":{"b":4,"t":0,"s":1,"a":3,"ar":"peer, witte bloemen, amandel, kruiden","dv":[2023,2030,2024,2028],"pc":"SGFQ"},"w168":{"b":4,"t":0,"s":1,"a":3,"ar":"abrikoos, amandel, honing, kamperfoelie","dv":[2024,2030,2025,2028],"pc":"SGQ"},"w169":{"b":4,"t":0,"s":1,"a":3,"ar":"perzik, peer, venkel, bloemen","dv":[2024,2030,2025,2028],"pc":"FGSE"},"w170":{"b":3,"t":0,"s":1,"a":5,"ar":"citrus, kruisbes, vuursteen, rook","dv":[2023,2029,2024,2027],"pc":"JSFE"},"w171":{"b":3,"t":0,"s":1,"a":5,"ar":"limoen, groene appel, leisteen, kruiden","pp":"Sushi, zeevruchten, Aziatisch, varkensvlees","dv":[2024,2032,2025,2030],"pc":"XSFV"},"w172":{"b":2,"t":0,"s":3,"a":5,"ar":"groene appel, perzik, limoen, leisteen","pp":"Pikant Aziatisch, Thais, sushi, aperitief","dv":[2025,2040,2028,2036],"pc":"XHAV"},"w173":{"b":2,"t":0,"s":1,"a":5,"ar":"citroen, groene appel, leisteen, kruiden","pp":"Sushi, zeevruchten, Aziatisch, varkensvlees","dv":[2025,2036,2027,2033],"pc":"XSFV"},"w174":{"b":3,"t":0,"s":3,"a":5,"ar":"perzik, abrikoos, honing, leisteen","dv":[2026,2045,2030,2040],"pc":"XHDV"},"w175":{"b":3,"t":0,"s":1,"a":5,"ar":"perzik, citrus, leisteen, kruiden","dv":[2027,2042,2030,2038],"pc":"SXFV"},"w176":{"b":4,"t":0,"s":5,"a":5,"ar":"abrikoos, honing, gekonfijte citrus, petroleum","pp":"Foie gras, blauwe kaas, appeltaart, fruitdessert","dv":[2017,2045,2022,2040],"pc":"DBQ"},"w177":{"b":3,"t":0,"s":3,"a":5,"ar":"perzik, honing, petroleum, leisteen","pp":"Varkensgebraad, Aziatisch, eend met appel, zachte kaas","dv":[2015,2040,2020,2035],"pc":"VXGQ"},"w178":{"b":3,"t":0,"s":1,"a":5,"ar":"citroen, zout, steen, honing","pp":"Gegrilde vis, oesters, Griekse salade, feta","dv":[2023,2030,2024,2028],"pc":"FSJE"},"w179":{"b":3,"t":0,"s":1,"a":4,"ar":"citrus, perzik, kruiden, amandel","pp":"Pasta met zeevruchten, vis, kip, pecorino","dv":[2024,2028,2024,2027],"pc":"FPSE"},"w180":{"b":3,"t":0,"s":1,"a":4,"ar":"peer, hazelnoot, citroen, rook","pp":"Vis, kip, pasta met zeevruchten, buffelmozzarella","dv":[2026,2033,2027,2031],"pc":"FSPQ"},"w181":{"b":4,"t":0,"s":1,"a":3,"ar":"abrikoos, perzik, bloemen, honing","pp":"Kip in curry, kreeft, varkensvlees met abrikoos, zachte kaas","dv":[2024,2029,2025,2028],"pc":"GXSQ"},"w182":{"b":3,"t":0,"s":1,"a":3,"ar":"peer, amandel, witte bloemen, citrus","pp":"Antipasti, vis, risotto, vitello tonnato","dv":[2023,2027,2023,2026],"pc":"AFCE"},"w183":{"b":3,"t":0,"s":1,"a":4,"ar":"appel, citroen, boter, hazelnoot","pp":"Kip, vis, risotto, zachte kaas","dv":[2025,2030,2026,2029],"pc":"GFQ"},"w184":{"b":3,"t":0,"s":1,"a":5,"ar":"citroen, appel, vulkanisch, kruiden","dv":[2024,2032,2025,2030],"pc":"FSE"},"w185":{"b":3,"t":0,"s":1,"a":5,"ar":"citroen, peer, amandel, vulkanisch","dv":[2025,2034,2027,2032],"pc":"FSE"},"w186":{"b":2,"t":0,"s":1,"a":4,"ar":"citroen, peer, kruiden, zout","pp":"Vis, zeevruchten, pesto, salade","dv":[2024,2028,2024,2027],"pc":"FSEA"},"w187":{"b":2,"t":0,"s":1,"a":4,"ar":"kruisbes, citrus, gras, passievrucht","pp":"Geitenkaas, asperges, salade, vis","dv":[2023,2026,2023,2025],"pc":"JEFA"},"w188":{"b":3,"t":0,"s":1,"a":5,"ar":"citrus, appel, kruiden, mineraal","pp":"Vis, kip, risotto, groenten","dv":[2025,2032,2027,2030],"pc":"FGE"},"w189":{"b":3,"t":0,"s":1,"a":4,"ar":"citrus, perzik, kruiden, zout","pp":"Vis, zeevruchten, gevogelte, salade","dv":[2023,2029,2024,2027],"pc":"FSGE"},"w190":{"b":3,"t":0,"s":1,"a":4,"ar":"citrus, appel, bloemen, kruiden","pp":"Vis, schaaldieren, kip, groenten","dv":[2024,2028,2025,2027],"pc":"FSGA"},"w191":{"b":3,"t":0,"s":1,"a":4,"ar":"appel, peer, boter, citroen","pp":"Kip, vis, romige sauzen, zachte kaas","dv":[2025,2030,2026,2029],"pc":"GFQ"},"w192":{"b":3,"t":0,"s":1,"a":5,"ar":"citrus, perzik, zout, bloemen","pp":"Oesters, mosselen, gegrilde vis, sushi","dv":[2025,2031,2026,2029],"pc":"SFXA"},"w193":{"b":3,"t":0,"s":1,"a":4,"ar":"citrus, perzik, hazelnoot, kruiden","pp":"Gegrilde vis, kabeljauw, gevogelte, zachte kaas","dv":[2025,2035,2027,2032],"pc":"FGSQ"},"w194":{"b":3,"t":0,"s":1,"a":4,"ar":"citrus, steen, witte perzik, hout","pp":"Gegrilde vis, kabeljauw, gevogelte, zachte kaas","dv":[2026,2036,2028,2033],"pc":"FGSQ"},"w195":{"b":2,"t":0,"s":1,"a":5,"ar":"kruisbes, citrus, zeezout, gras","pp":"Oesters, geitenkaas, asperges, vis","dv":[2025,2028,2025,2027],"pc":"SJFA"},"w196":{"b":4,"t":0,"s":1,"a":3,"ar":"abrikoos, perzik, kamperfoelie, vanille","pp":"Kip in curry, kreeft, varkensvlees, zachte kaas","dv":[2023,2027,2023,2026],"pc":"GXSQ"},"w197":{"b":3,"t":0,"s":1,"a":4,"ar":"citroen, appel, boter, vanille","pp":"Kip, vis, romige sauzen, zachte kaas","dv":[2025,2030,2026,2029],"pc":"GFQ"},"w198":{"b":4,"t":0,"s":1,"a":4,"ar":"citroen, perzik, toast, hazelnoot","pp":"Kreeft, zalm, kip in roomsaus, gevogelte","dv":[2023,2030,2024,2028],"pc":"SZGQ"},"w199":{"b":2,"t":0,"s":1,"a":4,"ar":"druif, oranjebloesem, citrus, kruiden","pp":"Aperitief, Aziatisch, salade, lichte tapas","dv":[2024,2027,2024,2026],"pc":"AXE"},"w200":{"b":3,"t":0,"s":1,"a":4,"ar":"perzik, kruiden, steen, amandel","pp":"Vis, gevogelte, rijst met zeevruchten, groenten","dv":[2025,2032,2026,2030],"pc":"FGSE"},"w201":{"b":3,"t":0,"s":1,"a":4,"ar":"citroen, appel, steen, kruiden","dv":[2024,2031,2025,2029],"pc":"FSGE"},"w202":{"b":3,"t":0,"s":1,"a":5,"ar":"citrus, perzik, zout, bloemen","pp":"Oesters, mosselen, gegrilde vis, sushi","dv":[2023,2030,2024,2028],"pc":"SFXA"},"w203":{"b":3,"t":0,"s":1,"a":3,"ar":"appel, peer, amandel, bloemen","dv":[2023,2030,2024,2028],"pc":"FGE"},"w204":{"b":3,"t":0,"s":1,"a":4,"ar":"noten, honing, citroen, vanille","dv":[2020,2034,2022,2030],"pc":"FGKQ"},"w205":{"b":3,"t":0,"s":1,"a":4,"ar":"citroen, appel, hazelnoot, vuursteen","dv":[2021,2030,2023,2028],"pc":"SFGQ"},"w206":{"b":4,"t":0,"s":1,"a":3,"ar":"appel, peer, boter, vanille","dv":[2020,2026,2021,2024],"pc":"GFQ"},"w207":{"b":2,"t":0,"s":1,"a":3,"ar":"perzik, lychee, bloemen, citrus","pp":"Aziatisch, kruidige gerechten, salade, aperitief","dv":[2021,2025,2021,2024],"pc":"XAEH"},"w208":{"b":4,"t":0,"s":1,"a":4,"ar":"citroen, appel, boter, toast","dv":[2024,2029,2025,2028],"pc":"GFQ"},"w209":{"b":2,"t":0,"s":2,"a":5,"ar":"limoen, groene appel, perzik, bloemen","pp":"Aziatisch, sushi, varkensvlees, pikante gerechten","dv":[2023,2030,2024,2028],"pc":"XHVF"},"w210":{"b":2,"t":1,"s":1,"a":4,"ar":"aardbei, framboos, citrus, kruiden","pp":"Aperitief, salade, mediterrane keuken, gegrilde vis","dv":[2025,2027,2025,2026],"pc":"AEFC"},"w211":{"b":2,"t":1,"s":1,"a":4,"ar":"aardbei, kers, citrus, bloemen","pp":"Aperitief, salade, pizza, antipasti","dv":[2024,2027,2025,2026],"pc":"APCE"}};
+const CAT={R:'Rundvlees',L:'Lam',W:'Wild',G:'Gevogelte',V:'Varkensvlees',C:'Charcuterie',P:'Pasta & pizza',M:'Paddenstoelen',F:'Vis',Z:'Vette vis',S:'Schaaldieren',K:'Rijpe kaas',Q:'Zachte kaas',J:'Geitenkaas',B:'Blauwe kaas',A:'Aperitief',H:'Pittig & kruidig',X:'Aziatisch',E:'Vegetarisch',D:'Dessert'};
+let catSel='';
+const CRIT={WA:'Wine Advocate (Robert Parker)',JS:'James Suckling',WS:'Wine Spectator',D:'Decanter',WE:'Wine Enthusiast',V:'Vinous',GP:'Guía Peñín',TA:'Tim Atkin',F:'Falstaff'};
+function scores(w){
+ const out={},raw=String(w.score||'');
+ for(const m of raw.matchAll(/\b(RP|WA|JS|WS|WE|GP|TA|D|V|F|P)\s?(\d{2,3})(\+?)/g)){const k={RP:'WA',P:'GP'}[m[1]]||m[1];if(!out[k])out[k]=+m[2]+(m[3]?0.5:0)}
+ const rest=raw.replace(/\b(RP|WA|JS|WS|WE|GP|TA|D|V|F|P)\s?\d{2,3}\+?/g,'').match(/\d{2}(?:-\d{2})?\+?/);
+ if(!Object.keys(out).length&&rest)out.av=parseFloat(rest[0])+(/\+$/.test(rest[0])?0.5:0);
+ return out;
+}
+const fmtS=v=>Number.isInteger(v)?String(v):Math.floor(v)+'+';
+const best=w=>{const o=scores(w),v=Object.values(o);return v.length?Math.max(...v):0};
+const VLAB=['Uitzonderlijk jaar','Uitstekend jaar','Goed tot zeer goed jaar','Minder interessant jaar'];
+const PLAATS={F:'Frigo',K:'Kelder',R:'R',Kist:'Kist'};
+const KLEUR={Rood:'#7d1a39',Wit:'#e6c35c','Rosé':'#f19bb3'};
+const Y=new Date().getFullYear();
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=s=>String(s??'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+const eur=n=>'€ '+Math.round(n).toLocaleString('nl-BE');
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const fmtD=s=>{if(!s)return'';const[a,b,c]=s.split('-');return +c+' '+['jan','feb','mrt','apr','mei','jun','jul','aug','sep','okt','nov','dec'][b-1]+' '+a};
+
+let PW='',ME='',wines={},logs={},cur=null,undoFn=null,loaded=false,busy=false;
+
+function status(w){
+ const t=w.tot??w.bewarenTot,v=w.vanaf;
+ if(t&&t<Y)return['over','Over piek'];
+ if(t&&t-Y<=1)return['nu','Nu drinken'];
+ if(v&&v>Y)return['wacht','Bewaren tot '+v];
+ if(v||t)return['op','Op dronk'];
+ return['onb','Drinkvenster onbekend'];
+}
+const naam=w=>(w.domein||'')+(w.wijn?' – '+w.wijn:'');
+function vint(w){
+ const s=norm(w.streek+' '+w.wijn+' '+w.domein);let r=null;
+ if(/piemont|barolo|barbaresco|gattinara/.test(s))r='Piemonte';else if(/rioja/.test(s))r='Rioja';else if(/bordeaux|pauillac|medoc|margaux|julien|estephe|emilion|pomerol|pessac/.test(s))r='Bordeaux';
+ const k=r&&VINT[r][String(w.jaar)];return k==null?'':VLAB[k]+' in '+r;
+}
+
+const GRAPE=[[/nebbiolo/,'truffel, wild, stoofvlees, paddenstoelen, risotto, gerijpte kaas'],[/sangiovese/,'pasta met tomatensaus, pizza, gegrild vlees, lam, pecorino'],[/sagrantino/,'wild, stoofvlees, lam, gerijpte kaas'],[/tempranillo/,'lam, iberico ham, chorizo, gegrild vlees, manchego'],[/mencia/,'gevogelte, eend, varkensvlees, paddenstoelen, charcuterie'],[/garnacha|grenache|cannonau/,'lam, gegrild vlees, BBQ, mediterrane keuken, stoofpot'],[/cabernet sauvignon/,'rundvlees, steak, lam, harde kaas'],[/cabernet franc/,'gevogelte, varkensvlees, gegrilde groenten, geitenkaas'],[/merlot/,'rundvlees, eend, paddenstoelen, pasta, zachte kaas'],[/pinot noir|spatburgunder/,'eend, gevogelte, zalm, tonijn, paddenstoelen'],[/syrah|shiraz|sirah/,'BBQ, lam, wild, kruidige gerechten'],[/malbec/,'steak, BBQ, empanadas'],[/primitivo|zinfandel/,'BBQ, pizza, burgers, kruidige gerechten'],[/montepulciano/,'pasta met ragù, pizza, gegrild vlees'],[/alicante|touriga|aragonez|saperavi|feteasca|bobal|graciano|listan/,'stoofvlees, gegrild vlees, wild, lam'],[/nero d.avol|frappato|cinsault/,'charcuterie, pizza, gegrilde groenten, tonijn'],[/chardonnay/,'vis, schaaldieren, kreeft, kip, gevogelte, romige sauzen'],[/riesling/,'Aziatisch, sushi, vis, varkensvlees, pikante gerechten'],[/sauvignon blanc/,'geitenkaas, asperges, vis, salade, zeevruchten'],[/veltliner/,'asperges, schnitzel, groenten, vis, Aziatisch'],[/savagnin/,'comté, kaas, kip in roomsaus, morieljes'],[/chenin/,'vis, kip, Thais, varkensvlees'],[/albari|alvarinho|loureiro/,'zeevruchten, oesters, mosselen, vis'],[/vermentino/,'vis, zeevruchten, pesto, salade'],[/viognier|marsanne|roussanne/,'kreeft, kip, curry'],[/godello|verdejo|macabeo|xarel|garnacha blanca/,'vis, tapas, zeevruchten, kip']];
+function pairing(w){
+ if(w.pairing)return{t:w.pairing,auto:false};
+ const ip=INFO[w.id]?.pp;if(ip)return{t:ip,auto:false};
+ const d=norm(w.druiven);const hit=GRAPE.filter(([r])=>r.test(d)).map(g=>g[1]);
+ if(hit.length)return{t:[...new Set(hit.join(', ').split(', '))].slice(0,8).join(', '),auto:true};
+ return{t:{Rood:'vlees, kaas',Wit:'vis, gevogelte, zeevruchten','Rosé':'aperitief, salade, mediterrane keuken'}[w.kleur]||'',auto:true};
+}
+const SYN={vis:['vis','zalm','tonijn','kabeljauw','zeevrucht','schaal','oester','kreeft','coquill','mossel','sushi','zeebaars','tarbot','scampi'],vlees:['vlees','rund','steak','entrecote','lam','wild','varken','ribeye','kalf'],rund:['rund','steak','entrecote','ribeye','cote','filet','biefstuk'],steak:['steak','rund','entrecote','ribeye','cote'],biefstuk:['rund','steak','entrecote','biefstuk'],kip:['kip','gevogelte'],eend:['eend','gevogelte'],kalkoen:['gevogelte','kip'],gevogelte:['gevogelte','kip','eend'],kaas:['kaas','kazen','comte','manchego','parmez','pecorino'],kaasplank:['kaas','kazen'],pasta:['pasta','ragu','risotto'],bbq:['bbq','gegrild','barbecue'],barbecue:['bbq','gegrild'],wild:['wild','hert','everzwijn','ree','fazant'],hert:['wild','hert'],ree:['wild','ree','hert'],everzwijn:['wild','everzwijn'],lam:['lam'],lams:['lam'],varken:['varken'],aziatisch:['aziatisch','sushi','thais','pikant','kruidig'],sushi:['sushi','aziatisch','vis'],curry:['curry','kruidig','pikant','aziatisch'],paddenstoel:['paddenstoel','truffel','champignon','morielje'],truffel:['truffel','paddenstoel'],stoof:['stoof','stoofpot','stoofvlees','brasato'],stoofvlees:['stoof','stoofvlees','stoofpot'],zalm:['zalm','vis'],tonijn:['tonijn','vis'],kreeft:['kreeft','schaal','vis'],oesters:['oester','zeevrucht'],mosselen:['mossel','zeevrucht','vis'],pizza:['pizza'],dessert:['dessert','zoet','chocolade','foie'],chocolade:['chocolade','dessert'],aperitief:['aperitief'],salade:['salade'],groenten:['groente','vegetar']};
+const STOP=new Set(['met','en','of','de','het','een','van','in','op','bij','gegrilde','gebakken','gestoofde','vandaag']);
+function expand(q){return norm(q).split(/[^a-z0-9]+/).filter(t=>t.length>2&&!STOP.has(t)).map(t=>{let k=Object.keys(SYN).find(k=>t.startsWith(k)||(k.length>3&&t.includes(k)));return k?SYN[k]:[t.replace(/(en|s)$/,'')]})}
+
+function rowHtml(w,extra=''){
+ const[sc,sl]=status(w);const pl=w.locatie?(PLAATS[w.locatie]||w.locatie):'';
+ return `<div class="row${w.aantal>0?'':' leeg'}" tabindex="0" data-id="${esc(w.id)}"><i class="dot ${esc(w.kleur)}"></i><div><div class="nm">${esc(naam(w))} <small>${esc(w.jaar||'')}</small></div><div class="meta">${esc([w.streek,w.land].filter(Boolean).join(', '))}${pl?' · '+esc(pl):''}<span class="chip c-${sc}">${esc(sl)}</span>${(()=>{const r=avg(w.id);return (r?` <span class="rate">★ ${r.v.toFixed(1)}</span>`:'')+(w.vivino?` <span class="meta">Vivino ${esc(w.vivino.toFixed(1))}</span>`:'')+(()=>{const o=scores(w);if(o.WA)return ` <span class="crit">WA ${fmtS(o.WA)}</span>`;const k=Object.keys(o).sort((a,b)=>o[b]-o[a])[0];return k?` <span class="crit">${k==='av'?(/av/i.test(w.score)?'gem. ':''):k+' '}${fmtS(o[k])}</span>`:''})()})()}</div>${extra}</div><div class="cnt">${esc(w.aantal||0)}<span>fles${w.aantal==1?'':'sen'}</span></div><div class="act">${w.aantal>0?`<button class="small" data-drink="${esc(w.id)}">Gedronken</button>`:''}</div></div>`;
+}
+const all=()=>Object.values(wines);
+function renderStats(){
+ const ws=all(),fl=ws.reduce((a,w)=>a+(+w.aantal||0),0);
+ $('sFl').textContent=fl;$('sWi').textContent=ws.filter(w=>w.aantal>0).length;
+ $('sNu').textContent=ws.filter(w=>w.aantal>0&&['over','nu'].includes(status(w)[0])).reduce((a,w)=>a+w.aantal,0);
+ const pb=ws.reduce((a,w)=>a+(w.aantal||0)*(w.prijsBetaald||0),0),pm=ws.reduce((a,w)=>a+(w.aantal||0)*(w.prijsMarkt||w.prijsBetaald||0),0);
+ $('sWa').textContent=eur(pb);
+ $('sub').textContent=`Marktwaarde ongeveer ${eur(pm)} · ${new Set(ws.filter(w=>w.aantal>0).map(w=>w.land)).size} landen`;
+ const per={};ws.forEach(w=>per[w.kleur]=(per[w.kleur]||0)+(w.aantal||0));
+ $('kbar').innerHTML=Object.keys(KLEUR).map(k=>`<i style="width:${fl?(per[k]||0)/fl*100:0}%;background:${KLEUR[k]}"></i>`).join('');
+ $('kleg').innerHTML=Object.keys(KLEUR).map(k=>`<span><i style="background:${KLEUR[k]}"></i>${k}: ${per[k]||0} flessen</span>`).join('');
+ const landen=[...new Set(ws.map(w=>w.land).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'nl'));
+ const sel=$('fLand'),v=sel.value;sel.innerHTML='<option value="">Alle landen</option>'+landen.map(l=>`<option>${esc(l)}</option>`).join('');sel.value=v;
+ $('landen').innerHTML=landen.map(l=>`<option value="${esc(l)}">`).join('');
+}
+function renderKelder(){
+ const q=norm($('q').value).split(/\s+/).filter(Boolean),k=$('fKleur').value,l=$('fLand').value,st=$('fStatus').value,s=$('fSort').value,leeg=$('fLeeg').checked;
+ let ws=all().filter(w=>(leeg||w.aantal>0)&&(!k||w.kleur===k)&&(!l||w.land===l)&&(!st||status(w)[0]===st));
+ if(q.length)ws=ws.filter(w=>{const h=norm([w.domein,w.wijn,w.streek,w.land,w.druiven,w.jaar,w.pairing,w.score].join(' '));return q.every(t=>h.includes(t))});
+ const by={land:(a,b)=>(a.land||'').localeCompare(b.land||'','nl')||(a.streek||'').localeCompare(b.streek||'','nl')||(a.domein||'').localeCompare(b.domein||'','nl')||(a.jaar||0)-(b.jaar||0),jaar:(a,b)=>(a.jaar||9999)-(b.jaar||9999),tot:(a,b)=>((a.tot??a.bewarenTot)||9999)-((b.tot??b.bewarenTot)||9999),aantal:(a,b)=>b.aantal-a.aantal,prijs:(a,b)=>(b.prijsMarkt||0)-(a.prijsMarkt||0),score:(a,b)=>best(b)-best(a),wa:(a,b)=>(scores(b).WA||0)-(scores(a).WA||0)};
+ ws.sort(by[s]);
+ $('cnt').textContent=`${ws.length} wijnen · ${ws.reduce((a,w)=>a+(w.aantal||0),0)} flessen`;
+ $('list').innerHTML=ws.length?ws.map(w=>rowHtml(w)).join(''):`<p class="status">${loaded?'Geen wijnen gevonden.':'Laden…'}</p>`;
+}
+function renderDrinken(){
+ const ws=all().filter(w=>w.aantal>0),t=w=>(w.tot??w.bewarenTot)||9999;
+ const nu=ws.filter(w=>['over','nu'].includes(status(w)[0])).sort((a,b)=>t(a)-t(b));
+ const op=ws.filter(w=>status(w)[0]==='op').sort((a,b)=>t(a)-t(b));
+ $('listNu').innerHTML=nu.map(w=>rowHtml(w,`<div class="pair">Drinkvenster ${esc(w.drinkvenster||'?')}${w.bewarenTxt?' · bewaren tot '+esc(w.bewarenTxt):''}${INFO[w.id]?.dv?' · AI: '+esc(aiTxt(w)):''}</div>`)).join('')||'<p class="status">Niets dringends.</p>';
+ $('listOp').innerHTML=op.map(w=>rowHtml(w,`<div class="pair">Drinkvenster ${esc(w.drinkvenster||'?')}${INFO[w.id]?.dv?' · AI: '+esc(aiTxt(w)):''}</div>`)).join('');
+}
+function renderCats(){$('cats').innerHTML=Object.entries(CAT).map(([k,v])=>`<button type="button" data-cat="${k}" aria-pressed="${catSel===k}">${v}</button>`).join('')}
+function renderEten(){
+ const groups=expand($('dish').value);
+ if(!groups.length&&!catSel){$('listEten').innerHTML='<p class="meta">Kies een categorie of typ een gerecht.</p>';return}
+ const rank={nu:6,over:5,op:4,onb:1,wacht:-3};
+ const res=all().filter(w=>w.aantal>0&&(!catSel||(INFO[w.id]?.pc||'').includes(catSel))).map(w=>{const p=pairing(w),pc=INFO[w.id]?.pc||'',h=norm(p.t+' '+[...pc].map(c=>CAT[c]).join(' '));const m=groups.filter(g=>g.some(x=>h.includes(x))).length;const pos=catSel?pc.indexOf(catSel):9;return{w,p,m,s:m*10+rank[status(w)[0]]+(p.auto?0:2)+(catSel?6-Math.min(pos,6):0)}}).filter(r=>!groups.length||r.m>0).sort((a,b)=>b.s-a.s).slice(0,30);
+ $('listEten').innerHTML=res.map(r=>rowHtml(r.w,`<div class="pair">${r.p.auto?'Past bij (op basis van de druif): ':'Past bij: '}${esc(r.p.t.replace(/\n/g,' · '))}</div>`)).join('')||'<p class="status">Niets gevonden. Probeer een ingrediënt zoals vis, lam, kaas of paddenstoelen.</p>';
+}
+renderCats();
+const avg=id=>{const r=Object.values(logs).filter(l=>l.wijn===id&&l.sterren>0);return r.length?{v:r.reduce((a,l)=>a+l.sterren,0)/r.length,n:r.length}:null};
+const starTxt=n=>'★'.repeat(Math.round(n))+'☆'.repeat(5-Math.round(n));
+function serve(w){
+ const age=w.jaar?Y-w.jaar:0,g=norm(w.druiven+' '+w.wijn),i=INFO[w.id]||{};
+ if(w.kleur==='Wit'){if(i.s>=4)return['8-10 °C','Niet nodig'];return[i.b>=4?'11-13 °C':'9-11 °C',i.b>=4&&age<6?'Even laten ademen in het glas':'Niet nodig']}
+ if(w.kleur==='Rosé')return['8-10 °C','Niet nodig'];
+ const t=i.b>=4?'16-18 °C':'14-16 °C';
+ if(age>=25)return[t,'Rechtop zetten, vlak voor het schenken voorzichtig overschenken (depot)'];
+ if(age>=12)return[t,'Ongeveer 30 minuten, voorzichtig (depot)'];
+ if(/nebbiolo|barolo|sagrantino|brunello/.test(g))return[t,age<8?'2 tot 3 uur':'1 uur'];
+ if(i.t>=4)return[t,age<6?'1 tot 2 uur':'1 uur'];
+ return[t,i.b>=3?'30 minuten':'Niet nodig'];
+}
+const vivUrl=w=>'https://www.vivino.com/search/wines?q='+encodeURIComponent((w.domein+' '+w.wijn).replace(/[–"“”]/g,' ').replace(/\s+/g,' ').trim());
+function aiTxt(w){const d=INFO[w.id]?.dv;if(!d)return'';const ph=Y<d[0]?'nog te jong':Y>d[1]?'over zijn beste':(Y>=d[2]&&Y<=d[3])?'nu op zijn hoogtepunt':Y<d[2]?'drinkbaar, hoogtepunt komt nog':'na zijn hoogtepunt, drink binnenkort';return `${d[0]}–${d[1]} · piek ${d[2]}–${d[3]} · ${ph}`}
+function aiBar(w){const d=INFO[w.id]?.dv;if(!d)return'';const lo=Math.min(d[0],Y)-1,hi=Math.max(d[1],Y)+1,x=v=>((v-lo)/(hi-lo)*100).toFixed(1)+'%';
+ return `<div class="tl" role="img" aria-label="${esc(aiTxt(w))}"><i style="left:${x(d[0])};width:calc(${x(d[1])} - ${x(d[0])})"></i><b style="left:${x(d[2])};width:calc(${x(d[3])} - ${x(d[2])})"></b><u style="left:${x(Y)}"></u></div><div class="tll"><span>${d[0]}</span><span>nu: ${Y}</span><span>${d[1]}</span></div><p class="meta" style="margin:4px 0 0">${esc(aiTxt(w))}</p>`}
+function openDetail(id){
+ const w=wines[id];if(!w)return;cur=id;
+ $('dtT').textContent=naam(w);
+ $('dtS').textContent=[w.jaar,w.kleur,w.streek,w.land].filter(Boolean).join(' · ');
+ const p=pairing(w),[,sl]=status(w),v=vint(w),i=INFO[w.id],[tmp,dec]=serve(w),r=avg(w.id);
+ const kv=[['Flessen',w.aantal+(w.locatie?' · '+(PLAATS[w.locatie]||w.locatie):'')],['Drinkstatus',sl],['Drinkvenster',w.drinkvenster],['Bewaren tot',w.bewarenTxt||w.bewarenTot],['Jaargang',v],['Druiven',w.druiven],['Score (tekst)',w.score],['Vivino',w.vivino?w.vivino.toFixed(1)+' / 5':''],['Onze beoordeling',r?starTxt(r.v)+' ('+r.v.toFixed(1)+', '+r.n+'×)':''],['Schenken',tmp],['Decanteren',dec],['Prijs betaald',w.prijsBetaald!=null?'€ '+w.prijsBetaald:''],['Marktprijs',w.prijsMarkt!=null?'€ '+w.prijsMarkt:''],['Notitie',w.notitie]].filter(r=>r[1]!=null&&r[1]!=='');
+ const bars=i?[['Licht','Vol',i.b],...(w.kleur!=='Wit'?[['Zacht','Tanninerijk',i.t]]:[]),['Droog','Zoet',i.s],['Zacht','Fris',i.a]]:[];
+ $('dtKV').innerHTML=(bars.length?`<div style="grid-column:1/-1"><div class="h3" style="margin-top:0">Smaakprofiel</div><div class="prof">${bars.map(([a,b,x])=>`<div class="pr"><span>${a}</span><div class="track"><i style="left:${(x-1)/4*100}%"></i></div><span>${b}</span></div>`).join('')}</div><div class="tags">${i.ar.split(', ').map(t=>`<span>${esc(t)}</span>`).join('')}</div>${(()=>{const o=scores(w),ks=Object.keys(o).sort((a,b)=>(b==='WA')-(a==='WA')||o[b]-o[a]);return ks.length?`<div class="h3" style="margin-top:4px">Scores</div><div class="critg">${ks.map(k=>`<div class="${k==='WA'?'wa':''}"><b>${fmtS(o[k])}</b><span>${k==='av'?(/av/i.test(w.score)?'Gemiddelde critici':'Score (bron niet vermeld)'):CRIT[k]}</span></div>`).join('')}</div>`:''})()}<div class="h3">Verwacht drinkvenster (AI)</div>${aiBar(w)}<div class="h3">Past bij</div>${i.pc?`<div class="tags">${[...i.pc].map(c=>`<span class="cat">${CAT[c]}</span>`).join('')}</div>`:''}<p style="margin:0 0 16px">${esc(p.t.replace(/\n/g,' · '))}${p.auto?' <span class="meta">(op basis van de druif)</span>':''}</p></div>`:`<dt>${p.auto?'Past bij (druif)':'Food pairing'}</dt><dd>${esc(p.t)}</dd>`)
+  +kv.map(([k,x])=>`<dt>${esc(k)}</dt><dd${k==='Jaargang'?' class="vint"':k==='Onze beoordeling'?' class="rate"':''}>${esc(x)}</dd>`).join('')
+  +`<dt></dt><dd><a href="${vivUrl(w)}" target="_blank" rel="noopener" style="color:var(--wine2);font-weight:600">Bekijk op Vivino ↗</a></dd>`;
+ $('dtDrink').hidden=!(w.aantal>0);
+ if(!$('dDetail').open){$('dDetail').showModal();$('dDetail').scrollTop=0;$('dtClose').focus({preventScroll:true})}
+ renderLog();
+}
+function starsHtml(val,attr){return [1,2,3,4,5].map(n=>`<button type="button" class="${n<=val?'':'off'}" ${attr}="${n}" aria-label="${n} ster${n>1?'ren':''}">★</button>`).join('')}
+
+function toast(msg,undo){$('tMsg').textContent=msg;undoFn=undo||null;$('tUndo').hidden=!undo;$('toast').classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>$('toast').classList.remove('on'),undo?8000:4000)}
+
+const who=n=>n?(n===ME?'jij':n):'';
+function logRows(ls,withName=true){
+ return ls.sort((a,b)=>(b.datum||'').localeCompare(a.datum||'')||(b.ts||0)-(a.ts||0)).map(l=>`<div class="logr"><span>${esc(fmtD(l.datum))}</span><div><div class="nm">${withName?esc(l.naam)+' <small>'+esc(l.jaar||'')+'</small>':esc(l.aantal)+' fles'+(l.aantal==1?'':'sen')}</div><div class="meta">${withName?esc(l.aantal)+' fles'+(l.aantal==1?'':'sen')+' · ':''}${who(l.door)?'door '+esc(who(l.door)):''}${l.notitie?' · '+esc(l.notitie):''}</div><span class="stars">${starsHtml(l.sterren||0,'data-rate-'+esc(l.id))}</span></div><button class="small ghost" data-undo="${esc(l.id)}">Ongedaan maken</button></div>`).join('');
+}
+function renderLog(){
+ const ls=Object.values(logs);
+ $('log').innerHTML=ls.length?logRows(ls):'<p class="status">Nog niets gedronken in de app.</p>';
+ if(cur&&$('dDetail').open)$('dtLog').innerHTML=logRows(ls.filter(l=>l.wijn===cur),false)||'<p class="meta">Nog niet geopend.</p>';
+}
+function renderAll(){renderStats();renderKelder();renderDrinken();renderEten();renderLog();if(cur&&$('dDetail').open)openDetail(cur);}
+function prep(w){
+ const v=String(w.drinkvenster||''),ys=(v.match(/(?:19|20)\d\d/g)||[]).map(Number);
+ w.vanaf=/^nu/i.test(v)?Y:(/^[-<]/.test(v)?null:(ys[0]??null));
+ w.tot=ys.length>1?ys[ys.length-1]:(/^(nu|-|<)/i.test(v)?(ys[0]??null):null);
+ const b=String(w.bewarenTxt||'').match(/\d{4}/);w.bewarenTot=b?+b[0]:null;w.aantal=w.aantal||0;
+ const d=INFO[w.id]?.dv;if(d&&w.vanaf==null&&w.tot==null&&w.bewarenTot==null){w.vanaf=d[0];w.tot=d[1];w.aiVenster=true}
+ return w;
+}
+function setData(d){
+ if(!d)return;const n={},l={};d.wines.forEach(w=>n[w.id]=prep(w));d.log.forEach(x=>l[x.id]=x);wines=n;logs=l;loaded=true;renderAll();
+}
+const API_URL='';// optioneel: plak hier je web-app-link (eindigt op /exec)
+let API=API_URL;
+function api(fn,...args){
+ if(!API)return Promise.reject(new Error('Geen web-app-link ingesteld'));
+ return fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({pw:PW,fn,args})})
+  .then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json()})
+  .then(o=>{if(!o.ok)throw new Error(o.error||'Fout');setData(o.data);return o.data})
+  .catch(e=>{if(String(e?.message||e).includes('FOUT_WACHTWOORD')){logout('Het wachtwoord klopt niet (meer).');}throw e});
+}
+function toast(msg,undo){$('tMsg').textContent=msg;undoFn=undo||null;$('tUndo').hidden=!undo;$('toast').classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>$('toast').classList.remove('on'),undo?8000:4000)}
+const fail=e=>{console.log(e);if(!String(e?.message||e).includes('FOUT_WACHTWOORD'))toast('Opslaan lukte niet: '+String(e?.message||e).slice(0,120))};
+
+function openDrink(id){const w=wines[id];if(!w)return;cur=id;$('drS').textContent=naam(w)+' '+(w.jaar||'');$('drDatum').value=today();$('drAantal').value=1;$('drAantal').max=w.aantal;$('drNot').value='';drSter=0;$('drStars').innerHTML=starsHtml(0,'data-dster');$('dDrink').showModal();$('drDatum').focus()}
+$('fmDrink').addEventListener('submit',async e=>{
+ e.preventDefault();const w=wines[cur];if(!w)return;const n=Math.min(+$('drAantal').value||1,w.aantal);
+ $('dDrink').close();
+ try{const d=await api('drinken',w.id,$('drDatum').value||today(),n,ME,$('drNot').value.trim(),drSter);
+  const mine=d.log.filter(l=>l.wijn===w.id).sort((a,b)=>(b.ts||0)-(a.ts||0))[0];
+  toast(`${n} fles${n==1?'':'sen'} ${naam(w)} afgeboekt.`,mine?()=>undoLog(mine.id):null)}catch(err){fail(err)}
+});
+async function undoLog(lid){try{await api('ongedaan',lid);toast('Teruggezet in de kelder.')}catch(e){fail(e)}}
+
+const FIELDS=['vivino','domein','wijn','jaar','kleur','land','streek','druiven','aantal','locatie','prijsBetaald','prijsMarkt','drinkvenster','bewarenTot','score','pairing','notitie'];
+const NUMS=new Set(['vivino','jaar','aantal','prijsBetaald','prijsMarkt','bewarenTot']);
+function openEdit(id){
+ const w=id?wines[id]:{kleur:'Rood',aantal:1};cur=id||null;$('edT').textContent=id?'Wijn bewerken':'Wijn toevoegen';$('edDel').hidden=!id;
+ FIELDS.forEach(f=>$('e_'+f).value=(f==='bewarenTot'?(w.bewarenTxt??''):w[f])??'');if($('dDetail').open)$('dDetail').close();$('dEdit').showModal();
+}
+let delArm=false,drSter=0;
+$('fmEdit').addEventListener('submit',async e=>{
+ e.preventDefault();const d={id:cur||''};
+ FIELDS.forEach(f=>{let v=$('e_'+f).value.trim();d[f]=NUMS.has(f)?(v===''?null:+v):v});
+ d.bewarenTxt=d.bewarenTot==null?'':String(d.bewarenTot);delete d.bewarenTot;d.aantal=d.aantal||0;
+ $('dEdit').close();
+ try{await api('bewaren',d);toast(cur?'Wijziging opgeslagen.':'Wijn toegevoegd.')}catch(err){fail(err)}
+});
+$('edDel').addEventListener('click',async()=>{
+ if(!delArm){delArm=true;$('edDel').textContent='Klik nogmaals om te verwijderen';setTimeout(()=>{delArm=false;$('edDel').textContent='Verwijderen'},4000);return}
+ delArm=false;$('edDel').textContent='Verwijderen';
+ try{const id=cur;$('dEdit').close();cur=null;await api('verwijderen',id);toast('Wijn verwijderd.')}catch(e){fail(e)}
+});
+
+document.addEventListener('click',e=>{
+ const t=e.target;
+ if(t.closest('[data-close]')){t.closest('dialog').close();return}
+ const dr=t.closest('[data-drink]');if(dr){e.stopPropagation();openDrink(dr.dataset.drink);return}
+ const cb=t.closest('[data-cat]');if(cb){catSel=catSel===cb.dataset.cat?'':cb.dataset.cat;renderCats();renderEten();return}
+ const ds=t.closest('[data-dster]');if(ds){drSter=+ds.getAttribute('data-dster');$('drStars').innerHTML=starsHtml(drSter,'data-dster');return}
+ const rb=[...t.closest('button')?.attributes||[]].find(a=>a.name.startsWith('data-rate-'));if(rb){const lid=rb.name.slice(10),n=+rb.value,l=Object.values(logs).find(x=>x.id.toLowerCase()===lid);if(l)api('beoordelen',l.id,l.sterren===n?0:n).then(()=>toast('Beoordeling opgeslagen.')).catch(fail);return}
+ const un=t.closest('[data-undo]');if(un){undoLog(un.dataset.undo);return}
+ const r=t.closest('.row');if(r)openDetail(r.dataset.id);
+});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.classList?.contains('row'))openDetail(e.target.dataset.id)});
+$('dtClose').addEventListener('click',()=>$('dDetail').close());
+$('dtDrink').addEventListener('click',()=>{$('dDetail').close();openDrink(cur)});
+$('dtPlus').addEventListener('click',async()=>{try{await api('bijzetten',cur);toast('Fles bijgezet.')}catch(e){fail(e)}});
+$('dtEdit').addEventListener('click',()=>openEdit(cur));
+$('bNieuw').addEventListener('click',()=>openEdit(null));
+$('tUndo').addEventListener('click',()=>{const f=undoFn;$('toast').classList.remove('on');f&&f()});
+['q','fKleur','fLand','fStatus','fSort','fLeeg'].forEach(i=>$(i).addEventListener('input',renderKelder));
+$('dish').addEventListener('input',renderEten);
+
+function route(){const v=(location.hash||'#kelder').slice(1),ok=['kelder','drinken','eten','logboek'].includes(v)?v:'kelder';
+ ['kelder','drinken','eten','logboek'].forEach(x=>$('v-'+x).hidden=x!==ok);
+ document.querySelectorAll('nav a').forEach(a=>{if(a.getAttribute('href')==='#'+ok)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});}
+document.querySelectorAll('nav a').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();history.replaceState(null,'',a.getAttribute('href'));route()}));
+route();
+
+const store={get:k=>{try{return localStorage.getItem(k)||''}catch(e){return''}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
+function logout(msg){PW='';store.del('wk_pw');$('lgErr').textContent=msg||'';$('login').hidden=false;}
+$('fmLogin').addEventListener('submit',async e=>{
+ e.preventDefault();if(!API_URL){API=$('lgApi').value.trim();if(!/^https:\/\/script\.google(usercontent)?\.com\/.+\/exec/.test(API)){$('lgErr').textContent='Plak de web-app-link die eindigt op /exec.';return}store.set('wk_api',API)}PW=$('lgPw').value;ME=$('lgNaam').value.trim();$('lgErr').textContent='';$('lgBtn').disabled=true;
+ try{await api('laden');store.set('wk_pw',PW);store.set('wk_naam',ME);$('login').hidden=true;$('who').textContent=ME?'Aangemeld als '+ME:'';}
+ catch(err){if(!String(err?.message||err).includes('FOUT_WACHTWOORD'))$('lgErr').textContent='Kon de kelder niet laden. Probeer opnieuw.'}
+ finally{$('lgBtn').disabled=false}
+});
+$('bUit').addEventListener('click',()=>logout(''));
+PW=store.get('wk_pw');ME=store.get('wk_naam');$('lgNaam').value=ME;
+API=API_URL||store.get('wk_api');
+if(!API_URL){$('lgApiWrap').hidden=false;$('lgApi').value=API}
+boot();
+function boot(){
+if(PW){$('login').hidden=true;$('who').textContent=ME?'Aangemeld als '+ME:'';api('laden').catch(e=>{if(!loaded)$('list').innerHTML='<p class="status">De kelder kon niet geladen worden.</p>'})}
+}
+setInterval(()=>{if(PW&&!document.hidden&&!document.querySelector('dialog[open]'))api('laden').catch(()=>{})},60000);
+document.addEventListener('visibilitychange',()=>{if(PW&&!document.hidden)api('laden').catch(()=>{})});
+}
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+Rudi's wijnkelder – iPhone-app (zonder App Store)
+
+1. Google-kant (eenmalig): open je Apps Script-project, controleer dat Code.gs de functie doPost bevat
+   (die zit er al in sinds versie 2), en kies Implementeren > Implementaties beheren > potlood > Versie: Nieuwe versie > Implementeren.
+   Kopieer de web-app-link (eindigt op /exec).
+2. Online zetten: ga naar https://app.netlify.com/drop , sleep deze hele map (uitgepakt) in het vak.
+   Maak een gratis account aan zodat de site blijft staan. Je krijgt een link zoals https://iets.netlify.app
+3. Op de iPhone: open die link in Safari > Deel-knop > Zet op beginscherm > Voeg toe.
+4. Open de app via het nieuwe icoon. Vul eenmalig je naam, de /exec-link en het wachtwoord in. Daarna blijft hij aangemeld.
+
+Gegevens blijven in dezelfde Google Sheet; de oude Google-link blijft ook werken.
+Tip: wil je de /exec-link niet laten invullen, zet hem dan bovenaan het script in index.html bij const API_URL='...'.
