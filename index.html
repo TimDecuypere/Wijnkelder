@@ -314,7 +314,19 @@ function serve(w){
  if(i.t>=4)return[t,age<6?'1 tot 2 uur':'1 uur'];
  return[t,i.b>=3?'30 minuten':'Niet nodig'];
 }
-const vivUrl=w=>'https://www.vivino.com/search/wines?q='+encodeURIComponent((w.domein+' '+w.wijn).replace(/[–"“”]/g,' ').replace(/\s+/g,' ').trim());
+const vivQ=w=>{
+ const deacc=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+ let d=deacc(w.domein),n=deacc(w.wijn);
+ d=d.replace(/\(.*?\)/g,' ');if(/ [–-] /.test(d))d=d.split(/ [–-] /).pop();
+ d=d.replace(/\b(Bodegas?|Weingut|Azienda Agricola|Azienda|Casa Vinicola|Cantina|Cantine|Tenute|Famiglia|Wine Estate|The Wine Estate|Estate|Winery|Wineries|Vineyards?|Vinters|Vintners|Family Wines|Wines|Wine|Fundacao|de los Herederos del|Bodega)\b/gi,' ');
+ n=n.split(/ [–-] /)[0].replace(/\(.*?\)/g,' ')
+  .replace(/\b(DOCG|DOCa|DOC|DOP|DO|AOC|AOP|IGT|IGP|VDP\.?\S*|BIO|Organic|Magnum|Grand Cru Classe|Cru Bourgeois|Superiore)\b/gi,' ');
+ const seen=new Set(),out=[];
+ for(const t of (d+' '+n).replace(/[’`]/g,"'").replace(/["“”,.;:!?]|'(?=\s|$)|(?<=^|\s)'/g,' ').split(/\s+/)){if(!t)continue;const k=t.toLowerCase();if(k.length>3&&seen.has(k))continue;seen.add(k);out.push(t)}
+ return out.slice(0,8).join(' ');
+};
+const vivUrl=w=>'https://www.vivino.com/search/wines?q='+encodeURIComponent(vivQ(w));
+const vivG=w=>'https://www.google.com/search?q='+encodeURIComponent('vivino '+vivQ(w)+' '+(w.jaar||''));
 function aiTxt(w){const d=INFO[w.id]?.dv;if(!d)return'';const ph=Y<d[0]?'nog te jong':Y>d[1]?'over zijn beste':(Y>=d[2]&&Y<=d[3])?'nu op zijn hoogtepunt':Y<d[2]?'drinkbaar, hoogtepunt komt nog':'na zijn hoogtepunt, drink binnenkort';return `${d[0]}–${d[1]} · piek ${d[2]}–${d[3]} · ${ph}`}
 function aiBar(w){const d=INFO[w.id]?.dv;if(!d)return'';const lo=Math.min(d[0],Y)-1,hi=Math.max(d[1],Y)+1,x=v=>((v-lo)/(hi-lo)*100).toFixed(1)+'%';
  return `<div class="tl" role="img" aria-label="${esc(aiTxt(w))}"><i style="left:${x(d[0])};width:calc(${x(d[1])} - ${x(d[0])})"></i><b style="left:${x(d[2])};width:calc(${x(d[3])} - ${x(d[2])})"></b><u style="left:${x(Y)}"></u></div><div class="tll"><span>${d[0]}</span><span>nu: ${Y}</span><span>${d[1]}</span></div><p class="meta" style="margin:4px 0 0">${esc(aiTxt(w))}</p>`}
@@ -327,7 +339,7 @@ function openDetail(id){
  const bars=i?[['Licht','Vol',i.b],...(w.kleur!=='Wit'?[['Zacht','Tanninerijk',i.t]]:[]),['Droog','Zoet',i.s],['Zacht','Fris',i.a]]:[];
  $('dtKV').innerHTML=(bars.length?`<div style="grid-column:1/-1"><div class="h3" style="margin-top:0">Smaakprofiel</div><div class="prof">${bars.map(([a,b,x])=>`<div class="pr"><span>${a}</span><div class="track"><i style="left:${(x-1)/4*100}%"></i></div><span>${b}</span></div>`).join('')}</div><div class="tags">${i.ar.split(', ').map(t=>`<span>${esc(t)}</span>`).join('')}</div>${(()=>{const o=scores(w),ks=Object.keys(o).sort((a,b)=>(b==='WA')-(a==='WA')||o[b]-o[a]);return ks.length?`<div class="h3" style="margin-top:4px">Scores</div><div class="critg">${ks.map(k=>`<div class="${k==='WA'?'wa':''}"><b>${fmtS(o[k])}</b><span>${k==='av'?(/av/i.test(w.score)?'Gemiddelde critici':'Score (bron niet vermeld)'):CRIT[k]}</span></div>`).join('')}</div>`:''})()}<div class="h3">Verwacht drinkvenster (AI)</div>${aiBar(w)}<div class="h3">Past bij</div>${i.pc?`<div class="tags">${[...i.pc].map(c=>`<span class="cat">${CAT[c]}</span>`).join('')}</div>`:''}<p style="margin:0 0 16px">${esc(p.t.replace(/\n/g,' · '))}${p.auto?' <span class="meta">(op basis van de druif)</span>':''}</p></div>`:`<dt>${p.auto?'Past bij (druif)':'Food pairing'}</dt><dd>${esc(p.t)}</dd>`)
   +kv.map(([k,x])=>`<dt>${esc(k)}</dt><dd${k==='Jaargang'?' class="vint"':k==='Onze beoordeling'?' class="rate"':''}>${esc(x)}</dd>`).join('')
-  +`<dt></dt><dd><a href="${vivUrl(w)}" target="_blank" rel="noopener" style="color:var(--wine2);font-weight:600">Bekijk op Vivino ↗</a></dd>`;
+  +`<dt></dt><dd><a href="${vivUrl(w)}" target="_blank" rel="noopener" style="color:var(--wine2);font-weight:600">Bekijk op Vivino ↗</a> &nbsp;·&nbsp; <a href="${vivG(w)}" target="_blank" rel="noopener" style="color:var(--wine2);font-weight:600">Niet gevonden? Zoek via Google ↗</a></dd>`;
  $('dtDrink').hidden=!(w.aantal>0);
  if(!$('dDetail').open){$('dDetail').showModal();$('dDetail').scrollTop=0;$('dtClose').focus({preventScroll:true})}
  renderLog();
