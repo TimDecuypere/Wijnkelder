@@ -195,6 +195,7 @@ dialog::backdrop{background:#1a0710b3}
  <label>Bewaren tot<input id="e_bewarenTot" type="number" min="1900" max="2100"></label>
  <label>Score<input id="e_score" placeholder="RP95, JS94"></label>
  <label>Vivino-score<input id="e_vivino" type="number" step="0.1" min="0" max="5" placeholder="4.2"></label>
+ <label>Vivino-link<input id="e_vivLink" type="url" placeholder="https://www.vivino.com/…/w/12345"></label>
  <label class="full">Food pairing<textarea id="e_pairing" rows="2"></textarea></label>
  <label class="full">Notitie<textarea id="e_notitie" rows="2"></textarea></label>
  <div class="btns full"><button type="submit">Opslaan</button><button type="button" class="ghost" data-close>Annuleren</button><button type="button" class="ghost" id="edDel" hidden>Verwijderen</button></div>
@@ -326,6 +327,8 @@ const vivQ=w=>{
  return out.slice(0,8).join(' ');
 };
 const vivUrl=w=>'https://www.vivino.com/search/wines?q='+encodeURIComponent(vivQ(w));
+const vivLnk=w=>{const u=String(w.vivLink||'').trim();return /^https:\/\/(www\.)?vivino\.com\//.test(u)?u:''};
+const vivDirect=w=>{const u=vivLnk(w);if(!u)return vivG(w);return u.includes('/w/')&&!u.includes('?')&&/^\d{4}$/.test(String(w.jaar))?u+'?year='+w.jaar:u};
 const vivG=w=>'https://www.google.com/search?btnI=1&q='+encodeURIComponent('site:vivino.com '+vivQ(w));
 function aiTxt(w){const d=INFO[w.id]?.dv;if(!d)return'';const ph=Y<d[0]?'nog te jong':Y>d[1]?'over zijn beste':(Y>=d[2]&&Y<=d[3])?'nu op zijn hoogtepunt':Y<d[2]?'drinkbaar, hoogtepunt komt nog':'na zijn hoogtepunt, drink binnenkort';return `${d[0]}–${d[1]} · piek ${d[2]}–${d[3]} · ${ph}`}
 function aiBar(w){const d=INFO[w.id]?.dv;if(!d)return'';const lo=Math.min(d[0],Y)-1,hi=Math.max(d[1],Y)+1,x=v=>((v-lo)/(hi-lo)*100).toFixed(1)+'%';
@@ -339,7 +342,7 @@ function openDetail(id){
  const bars=i?[['Licht','Vol',i.b],...(w.kleur!=='Wit'?[['Zacht','Tanninerijk',i.t]]:[]),['Droog','Zoet',i.s],['Zacht','Fris',i.a]]:[];
  $('dtKV').innerHTML=(bars.length?`<div style="grid-column:1/-1"><div class="h3" style="margin-top:0">Smaakprofiel</div><div class="prof">${bars.map(([a,b,x])=>`<div class="pr"><span>${a}</span><div class="track"><i style="left:${(x-1)/4*100}%"></i></div><span>${b}</span></div>`).join('')}</div><div class="tags">${i.ar.split(', ').map(t=>`<span>${esc(t)}</span>`).join('')}</div>${(()=>{const o=scores(w),ks=Object.keys(o).sort((a,b)=>(b==='WA')-(a==='WA')||o[b]-o[a]);return ks.length?`<div class="h3" style="margin-top:4px">Scores</div><div class="critg">${ks.map(k=>`<div class="${k==='WA'?'wa':''}"><b>${fmtS(o[k])}</b><span>${k==='av'?(/av/i.test(w.score)?'Gemiddelde critici':'Score (bron niet vermeld)'):CRIT[k]}</span></div>`).join('')}</div>`:''})()}<div class="h3">Verwacht drinkvenster (AI)</div>${aiBar(w)}<div class="h3">Past bij</div>${i.pc?`<div class="tags">${[...i.pc].map(c=>`<span class="cat">${CAT[c]}</span>`).join('')}</div>`:''}<p style="margin:0 0 16px">${esc(p.t.replace(/\n/g,' · '))}${p.auto?' <span class="meta">(op basis van de druif)</span>':''}</p></div>`:`<dt>${p.auto?'Past bij (druif)':'Food pairing'}</dt><dd>${esc(p.t)}</dd>`)
   +kv.map(([k,x])=>`<dt>${esc(k)}</dt><dd${k==='Jaargang'?' class="vint"':k==='Onze beoordeling'?' class="rate"':''}>${esc(x)}</dd>`).join('')
-  +`<dt></dt><dd><a href="${vivG(w)}" target="_blank" rel="noopener" style="color:var(--wine2);font-weight:600">Open op Vivino ↗</a> &nbsp;·&nbsp; <a href="${vivUrl(w)}" target="_blank" rel="noopener" style="color:var(--wine2)">Zoeken op Vivino</a></dd>`;
+  +`<dt></dt><dd><a href="${vivDirect(w)}" target="_blank" rel="noopener" style="color:var(--wine2);font-weight:600">${vivLnk(w).includes('/wineries/')?'Domein op Vivino ↗':'Open op Vivino ↗'}</a> &nbsp;·&nbsp; <a href="${vivUrl(w)}" target="_blank" rel="noopener" style="color:var(--wine2)">Zoeken op Vivino</a></dd>`;
  $('dtDrink').hidden=!(w.aantal>0);
  if(!$('dDetail').open){$('dDetail').showModal();$('dDetail').scrollTop=0;$('dtClose').focus({preventScroll:true})}
  renderLog();
@@ -391,7 +394,7 @@ $('fmDrink').addEventListener('submit',async e=>{
 });
 async function undoLog(lid){try{await api('ongedaan',lid);toast('Teruggezet in de kelder.')}catch(e){fail(e)}}
 
-const FIELDS=['vivino','domein','wijn','jaar','kleur','land','streek','druiven','aantal','locatie','prijsBetaald','prijsMarkt','drinkvenster','bewarenTot','score','pairing','notitie'];
+const FIELDS=['vivino','vivLink','domein','wijn','jaar','kleur','land','streek','druiven','aantal','locatie','prijsBetaald','prijsMarkt','drinkvenster','bewarenTot','score','pairing','notitie'];
 const NUMS=new Set(['vivino','jaar','aantal','prijsBetaald','prijsMarkt','bewarenTot']);
 function openEdit(id){
  const w=id?wines[id]:{kleur:'Rood',aantal:1};cur=id||null;$('edT').textContent=id?'Wijn bewerken':'Wijn toevoegen';$('edDel').hidden=!id;
