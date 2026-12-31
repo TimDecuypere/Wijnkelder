@@ -102,6 +102,37 @@ dialog::backdrop{background:#1a0710b3}
 .login[hidden]{display:none}.login form{background:var(--card);border-radius:18px;padding:26px;max-width:380px;width:100%;display:grid;gap:12px}
 .login h1{font-size:34px;color:var(--wine2)}.login label{display:grid;gap:4px;font-size:14px;color:var(--mute)}.err{color:var(--bad);min-height:1.2em;margin:0}
 .who{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:flex-end;color:#e9c3cf;font-size:14px;margin:-6px 0 14px}.who span{margin-right:auto}.who button{white-space:nowrap}.who button{min-height:32px;padding:0 10px;font-size:13px;background:transparent;border:1px solid #e9c3cf;color:#e9c3cf}
+
+/* infographics */
+.ig{--red:light-dark(#8f1f43,#cf4670);--wit:light-dark(#d9a520,#bd8c17);--ros:light-dark(#f08fae,#dd7a9a);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+.ig .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px}
+.ig .full{grid-column:1/-1}
+.ig h3{font-size:23px;text-wrap:balance}.ig .lead{color:var(--mute);margin:6px 0 16px;font-size:15px}
+.ig .key{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:14px;font-size:14px;color:var(--mute)}
+.ig .key i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+.ig .key i.ring{border:1.5px solid var(--mute)}
+.rek{display:block;width:100%;height:auto}
+.hb{display:grid;grid-template-columns:8.6em minmax(0,1fr) 2.6em;gap:10px;align-items:center;width:100%;min-height:30px;padding:3px 0;font-size:14px;color:var(--ink);background:none;border-radius:6px;text-align:left;font-weight:400}
+button.hb:hover .n{text-decoration:underline}
+.hb .n{overflow-wrap:anywhere;line-height:1.2}.hb .v{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.hb .b i{display:block;height:14px;min-width:2px;border-radius:0 4px 4px 0;background:var(--wine2)}
+.cols{display:flex;gap:2px;height:170px;align-items:flex-end;border-bottom:1px solid var(--mute)}
+.cols button{flex:1;height:100%;min-height:0;padding:0;background:none;border-radius:4px 4px 0 0;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;font:600 12px/1.4 Inter,sans-serif;color:var(--ink)}
+.cols i{display:block;width:100%;max-width:24px;border-radius:4px 4px 0 0;background:var(--wine2)}
+.cols button[aria-pressed=true]{background:var(--line)}
+.xl{display:flex;gap:2px;font-size:12px;color:var(--mute);margin-top:4px}.xl span{flex:1;text-align:center;white-space:nowrap;overflow:visible}
+.rd{font-size:14px;min-height:1.5em;margin:10px 0 0;color:var(--ink)}
+.seg{display:flex;gap:2px;height:28px}.seg i{border-radius:4px;min-width:2px}
+.vgl{display:grid;gap:4px;margin-bottom:12px;font-size:14px}.vgl .seg{height:14px}
+.sl{display:grid;gap:2px;margin-top:12px}.sl .hb{grid-template-columns:12px minmax(0,1fr) 3em}.sl .hb>i{width:12px;height:12px;border-radius:3px}
+.oud{display:flex;flex-wrap:wrap;gap:8px}.oud button{min-height:38px;padding:4px 12px;background:none;border:1.5px solid var(--line);color:var(--ink);font-size:14px;font-weight:400}.oud b{font:650 17px/1 Fraunces,serif;margin-right:5px}
+.rec{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
+.rec button{display:flex;flex-direction:column;justify-content:flex-start;align-items:flex-start;text-align:left;background:none;border:1px solid var(--line);border-radius:12px;color:var(--ink);padding:12px 14px;font-weight:400;font-size:14px;height:100%}
+.rec b{display:block;font:650 28px/1.1 Fraunces,serif;color:var(--wine2);margin:2px 0 6px}.rec span{color:var(--mute)}
+.fav{display:grid}.fav button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;text-align:left;background:none;color:var(--ink);font-weight:400;font-size:14px;border-radius:0;border-top:1px solid var(--line);padding:9px 0;align-items:center}.fav .nm{line-height:1.3}
+.fav .rate{font-size:16px;letter-spacing:1px}
+@media(max-width:800px){.ig{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.ig .card{padding:18px 16px}nav{padding:0 4px}nav a{padding:10px 6px;font-size:14px}}
 </style>
 </head>
 <body>
@@ -124,7 +155,7 @@ dialog::backdrop{background:#1a0710b3}
   <div class="kleurbar" id="kbar"></div>
   <div class="legend" id="kleg"></div>
   <nav id="nav">
-   <a href="#kelder">Kelder</a><a href="#drinken">Nu drinken</a><a href="#eten">Bij het eten</a><a href="#logboek">Logboek</a>
+   <a href="#kelder">Kelder</a><a href="#drinken">Nu drinken</a><a href="#eten">Bij het eten</a><a href="#logboek">Logboek</a><a href="#beeld">In beeld</a>
   </nav>
  </div>
 </header>
@@ -166,6 +197,11 @@ dialog::backdrop{background:#1a0710b3}
   <h2 class="sec">Logboek</h2>
   <p class="hint">Elke geopende fles, met datum en wie hem aanklikte. Een vergissing ongedaan maken zet de fles terug in de kelder.</p>
   <div class="log" id="log"></div>
+ </section>
+ <section id="v-beeld" hidden>
+  <h2 class="sec">De kelder in beeld</h2>
+  <p class="hint">Alles wat er ligt en wat er al gedronken is, altijd met de laatste stand. Tik op een balk of een wijn voor meer.</p>
+  <div class="ig" id="ig"></div>
  </section>
 </main>
 
@@ -360,7 +396,7 @@ function renderLog(){
  $('log').innerHTML=ls.length?logRows(ls):'<p class="status">Nog niets gedronken in de app.</p>';
  if(cur&&$('dDetail').open)$('dtLog').innerHTML=logRows(ls.filter(l=>l.wijn===cur),false)||'<p class="meta">Nog niet geopend.</p>';
 }
-function renderAll(){renderStats();renderKelder();renderDrinken();renderEten();renderLog();if(cur&&$('dDetail').open)openDetail(cur);}
+function renderAll(){renderStats();renderKelder();renderDrinken();renderEten();renderLog();renderBeeld();if(cur&&$('dDetail').open)openDetail(cur);}
 function prep(w){
  const v=String(w.drinkvenster||''),ys=(v.match(/(?:19|20)\d\d/g)||[]).map(Number);
  w.vanaf=/^nu/i.test(v)?Y:(/^[-<]/.test(v)?null:(ys[0]??null));
@@ -371,6 +407,95 @@ function prep(w){
 }
 function setData(d){
  if(!d)return;const n={},l={};d.wines.forEach(w=>n[w.id]=prep(w));d.log.forEach(x=>l[x.id]=x);wines=n;logs=l;loaded=true;renderAll();
+}
+/* ---- De kelder in beeld (infographics) ---- */
+const IGK={Rood:'var(--red)',Wit:'var(--wit)','Rosé':'var(--ros)'};
+const DRUIF=[['Cabernet Sauvignon',/cabernet sauvignon/],['Cabernet Franc',/cabernet franc/],['Merlot',/merlot/],['Petite Sirah',/petite? s[iy]rah/],['Syrah',/(?<!petite? )(syrah|shiraz)/],['Grenache / Garnacha',/(grenache|garnacha)(?! ?(blan|gris))/],['Grenache blanc',/(grenache|garnacha|garnache) blan/],['Tempranillo',/tempranillo|aragonez|tinta roriz/],['Sangiovese',/sangiovese/],['Sagrantino',/sagrantino/],['Nebbiolo',/nebbiolo/],['Barbera',/barbera/],['Montepulciano',/montepulciano/],['Corvina',/corvina/],['Primitivo / Zinfandel',/primitivo|zinfandel/],["Nero d'Avola",/nero d.avol/],['Malbec',/malbec/],['Pinot Noir',/pinot noir|spatburgunder/],['Mencía',/mencia/],['Alicante Bouschet',/alicante bouschet/],['Touriga Nacional',/touriga nacional/],['Carignan / Cariñena',/carignan|carinena|mazuelo/],['Graciano',/graciano|garciano/],['Saperavi',/saperavi/],['Chardonnay',/chardonnay/],['Riesling',/riesling/],['Sauvignon Blanc',/sauvignon blanc/],['Savagnin',/savagnin/],['Muscat',/muscat/],['Viognier',/viognier/],['Viura / Macabeo',/viura|macabeo|macabeu/],['Vermentino',/vermentino/],['Albariño / Alvarinho',/albarino|alvarinho/],['Godello',/godello/],['Marsanne',/marsanne/],['Roussanne',/rouss?ann?e/],['Clairette',/clairette/],['Grüner Veltliner',/gruner veltliner/],['Carricante',/carricante/]];
+// hoofddruif: het hoogste percentage, anders de eerst vermelde druif
+function hoofddruif(w){
+ const d=norm(w.druiven);if(!d.trim())return'';let b=null;
+ for(const[n,re]of DRUIF){const m=re.exec(d);if(!m)continue;const p=/^[^,+&%\d]*?[±]?\s*(\d+(?:[.,]\d+)?)[^,+&%]*%/.exec(d.slice(m.index+m[0].length)),c={n,p:p?parseFloat(p[1].replace(',','.')):-1,i:m.index};if(!b||c.p>b.p||(c.p===b.p&&c.i<b.i))b=c}
+ return b?b.n:String(w.druiven).split(/[,+&]/)[0].replace(/[±\d%.]+.*$/,'').trim();
+}
+const fl=n=>n+' fles'+(n==1?'':'sen');
+const pctT=(a,b)=>{const p=b?a/b*100:0;return p>0&&p<1?'<1%':Math.round(p)+'%'};
+const telOp=(xs,f,g=w=>w.aantal)=>{const m=new Map();xs.forEach(x=>{const k=f(x);if(k!=null&&k!=='')m.set(k,(m.get(k)||0)+g(x))});return[...m].sort((a,b)=>b[1]-a[1])};
+const balken=(rs,attr)=>{const mx=Math.max(1,...rs.map(r=>r[1]));return rs.map(([k,v])=>{const T=attr?'button':'div';return`<${T} class="hb"${attr?` type="button" ${attr}="${esc(k)}" aria-label="${esc(k)}: ${fl(v)}"`:''}><span class="n">${esc(k)}</span><span class="b"><i style="width:${v/mx*100}%"></i></span><span class="v">${v}</span></${T}>`}).join('')};
+let igSel={};
+// kolommen: [{l:as-label, n:aantal, t:tekst bij aantikken, x:label tonen}]
+function kolommen(id,cs){
+ const mx=Math.max(1,...cs.map(c=>c.n)),top=cs.reduce((a,c,i)=>c.n>cs[a].n?i:a,0),s=igSel[id]??top;
+ return`<div class="cols">${cs.map((c,i)=>`<button type="button" data-kol="${id}:${i}" data-t="${esc(c.t)}" aria-pressed="${i===s}" aria-label="${esc(c.t)}">${i===top?c.n:''}<i style="height:${c.n?Math.max(1.5,c.n/mx*86):0}%"></i></button>`).join('')}</div><div class="xl" aria-hidden="true">${cs.map(c=>`<span>${c.x?esc(c.l):''}</span>`).join('')}</div><p class="rd" id="rd-${id}" aria-live="polite">${esc(cs[Math.min(s,cs.length-1)].t)}</p>`;
+}
+const segBalk=ps=>`<div class="seg" role="img" aria-label="${esc(ps.map(p=>p[0]+' '+p[1]).join(', '))}">${ps.filter(p=>p[1]>0).map(p=>`<i style="flex:${p[1]} 1 0;background:${p[2]}"></i>`).join('')}</div>`;
+function renderBeeld(){
+ const ws=all().filter(w=>w.aantal>0),ls=Object.values(logs),tot=ws.reduce((a,w)=>a+w.aantal,0),dr=ls.reduce((a,l)=>a+(l.aantal||1),0),n=w=>w.aantal;
+ if(!tot&&!dr){$('ig').innerHTML='<p class="status">Nog niets om te tonen.</p>';return}
+ const K=Object.keys(IGK),per=Object.fromEntries(K.map(k=>[k,ws.filter(w=>w.kleur===k).reduce((a,w)=>a+w.aantal,0)]));
+ const drK=Object.fromEntries(K.map(k=>[k,ls.filter(l=>wines[l.wijn]?.kleur===k).reduce((a,l)=>a+(l.aantal||1),0)]));
+ const out=[],card=(t,lead,body,full)=>out.push(`<article class="card${full?' full':''}"><h3>${t}</h3>${lead?`<p class="lead">${lead}</p>`:''}${body}</article>`);
+
+ // 1 het rek: elk bolletje een fles
+ const nc=innerWidth>800?74:36,rest=tot-K.reduce((a,k)=>a+per[k],0),seq=[...K.flatMap(k=>Array(per[k]).fill(IGK[k])),...Array(Math.max(0,rest)).fill('var(--mute)'),...Array(dr).fill('')],rows=Math.ceil(seq.length/nc);
+ card('Elk bolletje is een fles',`${fl(tot)} in de kelder, ${dr} gedronken sinds de app het bijhoudt.`,
+  `<svg class="rek" viewBox="0 0 ${nc*10} ${rows*10}" role="img" aria-label="${esc(K.map(k=>k+' '+per[k]).join(', '))}, gedronken ${dr}">${seq.map((c,i)=>`<circle cx="${i%nc*10+5}" cy="${(i/nc|0)*10+5}" r="${c?4:3.4}" ${c?`style="fill:${c}"`:'style="fill:none;stroke:var(--mute);stroke-width:1.2"'}/>`).join('')}</svg><div class="key">${K.map(k=>`<span><i style="background:${IGK[k]}"></i>${k}: ${per[k]}</span>`).join('')}<span><i class="ring"></i>Gedronken: ${dr}</span></div>`,1);
+
+ // 2 landen
+ const landen=telOp(ws,w=>w.land,n),t3=landen.slice(0,3);
+ card('Waar komt het vandaan?',t3.length>2?`${esc(t3[0][0])}, ${esc(t3[1][0])} en ${esc(t3[2][0])} vullen samen ${pctT(t3.reduce((a,x)=>a+x[1],0),tot)} van de kelder.`:'',balken(landen,'data-land'));
+
+ // 3 streken en druiven
+ const namen=[...new Set(ws.map(w=>w.streek).filter(Boolean))],hoofd=s=>namen.filter(x=>x!==s&&s.startsWith(x)&&/^\s*([–\/(-])/.test(s.slice(x.length))).sort((a,b)=>a.length-b.length)[0]||s;
+ const streken=telOp(ws,w=>w.streek&&hoofd(w.streek),n).slice(0,8),dru=telOp(ws,hoofddruif,n);
+ out.push(`<div style="display:grid;gap:16px"><article class="card"><h3>Favoriete streken</h3><p class="lead">De acht streken met de meeste flessen.</p>${balken(streken,'data-streek')}</article><article class="card"><h3>Welke druiven?</h3><p class="lead">De tien grootste, geteld op de hoofddruif van elke wijn.</p>${balken(dru.slice(0,10))}</article></div>`);
+
+ // 4 jaargangen
+ const y0=Y-16,jr=telOp(ws,w=>w.jaar,n),jm=Object.fromEntries(jr),laatste=Math.max(...jr.map(x=>+x[0]),y0+1),cs=[];
+ for(let y=y0;y<=laatste;y++){const nw=ws.filter(w=>w.jaar===y).length;cs.push({l:String(y),n:jm[y]||0,x:(laatste-y)%5===0,t:`Jaargang ${y}: ${fl(jm[y]||0)}${nw?`, ${nw} ${nw===1?'wijn':'wijnen'}`:''}`})}
+ const oud=ws.filter(w=>w.jaar&&w.jaar<y0).sort((a,b)=>a.jaar-b.jaar),oudN=oud.reduce((a,w)=>a+w.aantal,0),nv=ws.filter(w=>!w.jaar).reduce((a,w)=>a+w.aantal,0);
+ card('Jaargangen',jr.length?`Topjaar in de kelder is ${jr[0][0]}, met ${fl(jr[0][1])}.${nv?` ${fl(nv)} zonder jaartal ${nv===1?'staat':'staan'} hier niet bij.`:''}`:'',kolommen('jaar',cs)+(oud.length?`<div class="h3">Ouder dan ${y0}: ${fl(oudN)}</div><div class="oud">${oud.map(w=>`<button type="button" data-wijn="${esc(w.id)}" title="${esc(naam(w))}" aria-label="${esc(naam(w)+' '+w.jaar+', '+fl(w.aantal))}"><b>${w.jaar}</b>× ${w.aantal}</button>`).join('')}</div>`:''));
+
+ // 5 wanneer drinken
+ const eind=w=>w.tot??w.bewarenTot,ST=[['over','Over piek','var(--bad)'],['nu','Nu drinken','var(--warn)'],['op','Op dronk','var(--ok)'],['wacht','Nog bewaren','light-dark(#a99aa0,#7d6870)'],['onb','Onbekend','var(--line)']].map(s=>[...s,ws.filter(w=>status(w)[0]===s[0]).reduce((a,w)=>a+w.aantal,0)]);
+ const Z=[];for(let y=Y;y<=Y+14;y++){const k=ws.filter(w=>eind(w)===y).reduce((a,w)=>a+w.aantal,0);Z.push({l:String(y),n:k,x:(y-Y)%4===0&&y<Y+13,t:`Drinken vóór eind ${y}: ${fl(k)}`})}
+ const la=ws.filter(w=>eind(w)>Y+14).reduce((a,w)=>a+w.aantal,0);Z.push({l:'later',n:la,x:true,t:`Na ${Y+14}: ${fl(la)}`});
+ const klaar=ST[0][3]+ST[1][3]+ST[2][3];
+ card('Wanneer opendoen?',`${fl(klaar)} (${pctT(klaar,tot)}) ${klaar===1?'kan':'kunnen'} nu al open.`,segBalk(ST.map(s=>[s[1],s[3],s[2]]))+`<div class="sl">${ST.filter(s=>s[3]).map(s=>`<button type="button" class="hb" data-stat="${s[0]}"><i style="background:${s[2]}"></i><span class="n">${s[1]}</span><span class="v">${s[3]}</span></button>`).join('')}</div><div class="h3">Einde van het drinkvenster</div>`+kolommen('eind',Z));
+
+ // 6 gedronken
+ if(dr){
+  const g=new Map();ls.forEach(l=>{const o=g.get(l.wijn)||{id:l.wijn,naam:l.naam,jaar:l.jaar,n:0};o.n+=l.aantal||1;g.set(l.wijn,o)});
+  const lst=[...g.values()].map(o=>({...o,r:avg(o.id)?.v||0})).sort((a,b)=>b.r-a.r||b.n-a.n),dat=ls.map(l=>l.datum).filter(Boolean).sort(),mnd=telOp(ls,l=>(l.datum||'').slice(0,7),l=>l.aantal||1),sc=ls.filter(l=>l.sterren>0),gm=sc.reduce((a,l)=>a+l.sterren,0)/sc.length;
+  let kol='';if(mnd.length>1){const M=['jan','feb','mrt','apr','mei','jun','jul','aug','sep','okt','nov','dec'],mm=Object.fromEntries(mnd),c=[],d=new Date();for(let i=11;i>=0;i--){const x=new Date(d.getFullYear(),d.getMonth()-i,1),k=x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0');c.push({l:M[x.getMonth()],n:mm[k]||0,x:i%2===0,t:`${M[x.getMonth()]} ${x.getFullYear()}: ${fl(mm[k]||0)}`})}kol='<div class="h3">Per maand</div>'+kolommen('mnd',c)}
+  const deur=telOp(ls,l=>l.door,l=>l.aantal||1);
+  card('Wat ging er open?',`${fl(dr)} van ${lst.length} ${lst.length===1?'wijn':'wijnen'}${dat.length?` sinds ${fmtD(dat[0])}`:''}${sc.length?`, gemiddeld ${gm.toFixed(1).replace('.',',')} sterren`:''}.`,
+   [['In de kelder',per,tot],['Gedronken',drK,dr]].map(([t,o,s])=>`<div class="vgl"><span>${t}: ${K.filter(k=>o[k]).map(k=>pctT(o[k],s)+' '+k.toLowerCase()).join(', ')}</span>${segBalk(K.map(k=>[k,o[k],IGK[k]]))}</div>`).join('')+kol
+   +(deur.length>1?`<div class="h3">Wie opende ze?</div>${balken(deur)}`:'')
+   +`<div class="h3">Best beoordeeld</div><div class="fav">${lst.slice(0,10).map(o=>`<button type="button" data-wijn="${esc(o.id)}"><span class="nm">${esc(o.naam)} <small>${esc(o.jaar||'')} · ${fl(o.n)}</small></span>${o.r?`<span class="rate" aria-label="${o.r.toFixed(1)} van 5 sterren">${starTxt(o.r)}</span>`:'<span class="meta">geen score</span>'}</button>`).join('')}</div>`);
+ }
+
+ // 7 prijs
+ const pr=w=>w.prijsMarkt||w.prijsBetaald||0,KL=[[0,15,'Tot € 15'],[15,25,'€ 15 tot 25'],[25,40,'€ 25 tot 40'],[40,75,'€ 40 tot 75'],[75,1e9,'€ 75 en meer']].map(([a,b,t])=>[t,ws.filter(w=>pr(w)>0&&pr(w)>=a&&pr(w)<b).reduce((x,w)=>x+w.aantal,0)]);
+ const bet=ws.filter(w=>w.prijsBetaald>0),bn=bet.reduce((a,w)=>a+w.aantal,0),win=ws.filter(w=>w.prijsBetaald>0&&w.prijsMarkt>w.prijsBetaald).map(w=>({w,d:w.prijsMarkt-w.prijsBetaald})).sort((a,b)=>b.d-a.d).slice(0,5);
+ card('Wat is een fles waard?',bn?`Gemiddeld ${eur(bet.reduce((a,w)=>a+w.aantal*w.prijsBetaald,0)/bn)} betaald per fles. Hieronder de flessen volgens marktprijs, of de betaalde prijs als die er niet is.`:'',balken(KL)
+  +(win.length?`<div class="h3">Grootste meevallers per fles</div><div class="fav">${win.map(({w,d})=>`<button type="button" data-wijn="${esc(w.id)}"><span class="nm">${esc(naam(w))} <small>${esc(w.jaar||'')} · betaald ${eur(w.prijsBetaald)}, nu ${eur(w.prijsMarkt)}</small></span><b>+${eur(d)}</b></button>`).join('')}</div>`:''));
+
+ // 8 records
+ const max=(f,xs=ws)=>xs.reduce((a,w)=>f(w)>(a?f(a):-1e9)?w:a,null),R=[],rec=(t,w,v)=>{if(w)R.push(`<button type="button" data-wijn="${esc(w.id)}"><span>${t}</span><b>${esc(v)}</b>${esc(naam(w))}${w.jaar&&String(v)!==String(w.jaar)?' '+esc(w.jaar):''}</button>`)};
+ const o1=max(w=>-w.jaar,ws.filter(w=>w.jaar));rec('Oudste fles',o1,o1?.jaar);
+ const o2=max(pr);if(o2&&pr(o2))rec('Duurste fles',o2,eur(pr(o2)));
+ const o3=max(n);rec('Grootste voorraad',o3,o3&&fl(o3.aantal));
+ const o4=max(best);if(o4&&best(o4))rec('Hoogste score van critici',o4,fmtS(best(o4)));
+ const o5=max(w=>eind(w)||0);if(o5&&eind(o5))rec('Langste drinkvenster',o5,'tot '+eind(o5));
+ card('Records van de kelder','',`<div class="rec" style="margin-top:14px">${R.join('')}</div>`,1);
+ $('ig').innerHTML=out.join('');
+}
+function beeldKlik(t){
+ const k=t.closest('[data-kol]');if(k){const[id,i]=k.dataset.kol.split(':');igSel[id]=+i;k.parentNode.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b===k));$('rd-'+id).textContent=k.dataset.t;return true}
+ const w=t.closest('[data-wijn]');if(w){if(wines[w.dataset.wijn])openDetail(w.dataset.wijn);return true}
+ const f=t.closest('[data-land],[data-streek],[data-stat]');if(!f)return false;
+ $('q').value=f.dataset.streek||'';$('fLand').value=f.dataset.land||'';$('fStatus').value=f.dataset.stat||'';$('fKleur').value='';$('fLeeg').checked=false;
+ renderKelder();history.replaceState(null,'','#kelder');route();scrollTo(0,document.querySelector('main').offsetTop);return true;
 }
 const API_URL='';// optioneel: plak hier je web-app-link (eindigt op /exec)
 let API=API_URL;
@@ -422,6 +547,7 @@ document.addEventListener('click',e=>{
  const ds=t.closest('[data-dster]');if(ds){drSter=+ds.getAttribute('data-dster');$('drStars').innerHTML=starsHtml(drSter,'data-dster');return}
  const rb=[...t.closest('button')?.attributes||[]].find(a=>a.name.startsWith('data-rate-'));if(rb){const lid=rb.name.slice(10),n=+rb.value,l=Object.values(logs).find(x=>x.id.toLowerCase()===lid);if(l)api('beoordelen',l.id,l.sterren===n?0:n).then(()=>toast('Beoordeling opgeslagen.')).catch(fail);return}
  const un=t.closest('[data-undo]');if(un){undoLog(un.dataset.undo);return}
+ if(beeldKlik(t))return;
  const r=t.closest('.row');if(r)openDetail(r.dataset.id);
 });
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.classList?.contains('row'))openDetail(e.target.dataset.id)});
@@ -434,9 +560,10 @@ $('tUndo').addEventListener('click',()=>{const f=undoFn;$('toast').classList.rem
 ['q','fKleur','fLand','fStatus','fSort','fLeeg'].forEach(i=>$(i).addEventListener('input',renderKelder));
 $('dish').addEventListener('input',renderEten);
 
-function route(){const v=(location.hash||'#kelder').slice(1),ok=['kelder','drinken','eten','logboek'].includes(v)?v:'kelder';
- ['kelder','drinken','eten','logboek'].forEach(x=>$('v-'+x).hidden=x!==ok);
- document.querySelectorAll('nav a').forEach(a=>{if(a.getAttribute('href')==='#'+ok)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});}
+function route(){const v=(location.hash||'#kelder').slice(1),ok=['kelder','drinken','eten','logboek','beeld'].includes(v)?v:'kelder';
+ ['kelder','drinken','eten','logboek','beeld'].forEach(x=>$('v-'+x).hidden=x!==ok);
+ document.querySelectorAll('nav a').forEach(a=>{if(a.getAttribute('href')==='#'+ok)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+ const c=document.querySelector('nav a[aria-current]'),nv=$('nav');nv.scrollLeft=Math.max(0,c.offsetLeft+c.offsetWidth-nv.clientWidth);}
 document.querySelectorAll('nav a').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();history.replaceState(null,'',a.getAttribute('href'));route()}));
 route();
 
