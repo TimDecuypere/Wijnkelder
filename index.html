@@ -82,6 +82,8 @@ dialog::backdrop{background:#1a0710b3}
 .form .full{grid-column:1/-1}
 @media(max-width:520px){.form{grid-template-columns:minmax(0,1fr)}}
 .log{display:grid;gap:6px}
+.note{grid-column:2/-1;font-style:italic;white-space:pre-wrap;overflow-wrap:anywhere}
+.logb{grid-column:1/-1;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px}
 .logr{display:grid;grid-template-columns:7em minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 12px 10px 18px;border-radius:12px;display:none;gap:12px;align-items:center;z-index:9;max-width:calc(100% - 24px)}
 .toast.on{display:flex}.toast button{background:var(--acc);min-height:36px}
@@ -213,7 +215,12 @@ button.hb:hover .n{text-decoration:underline}
  <label>Datum<input id="drDatum" type="date" required></label>
  <label>Aantal flessen<input id="drAantal" type="number" min="1" value="1" required></label>
  <div class="full"><span class="meta">Jouw beoordeling</span><br><span class="stars" id="drStars"></span></div>
- <label class="full">Notitie (gelegenheid, met wie, hoe was hij?)<textarea id="drNot" rows="3"></textarea></label>
+ <label class="full">Notitie (gelegenheid, met wie, hoe was hij?)<textarea id="drNot" rows="3" maxlength="500" placeholder="Bv. neus, smaak, afdronk, bij welk gerecht, met wie…"></textarea></label>
+ <div class="btns full"><button type="submit">Opslaan</button><button type="button" class="ghost" data-close>Annuleren</button></div>
+</div></form></dialog>
+
+<dialog id="dNote"><form id="fmNote"><div class="dh"><button type="button" class="back" data-close aria-label="Terug">‹ Terug</button><h2>Drinknotitie</h2><p id="noS"></p></div><div class="db form">
+ <label class="full">Hoe was hij? (neus, smaak, afdronk, gerecht, met wie…)<textarea id="noTxt" rows="6" maxlength="500"></textarea></label>
  <div class="btns full"><button type="submit">Opslaan</button><button type="button" class="ghost" data-close>Annuleren</button></div>
 </div></form></dialog>
 
@@ -393,7 +400,7 @@ function toast(msg,undo){$('tMsg').textContent=msg;undoFn=undo||null;$('tUndo').
 
 const who=n=>n?(n===ME?'jij':n):'';
 function logRows(ls,withName=true){
- return ls.sort((a,b)=>(b.datum||'').localeCompare(a.datum||'')||(b.ts||0)-(a.ts||0)).map(l=>`<div class="logr"><span>${esc(fmtD(l.datum))}</span><div><div class="nm">${withName?esc(l.naam)+' <small>'+esc(l.jaar||'')+'</small>':esc(l.aantal)+' fles'+(l.aantal==1?'':'sen')}</div><div class="meta">${withName?esc(l.aantal)+' fles'+(l.aantal==1?'':'sen')+' · ':''}${who(l.door)?'door '+esc(who(l.door)):''}${l.notitie?' · '+esc(l.notitie):''}</div><span class="stars">${starsHtml(l.sterren||0,'data-rate-'+esc(l.id))}</span></div><button class="small ghost" data-undo="${esc(l.id)}">Ongedaan maken</button></div>`).join('');
+ return ls.sort((a,b)=>(b.datum||'').localeCompare(a.datum||'')||(b.ts||0)-(a.ts||0)).map(l=>`<div class="logr"><span>${esc(fmtD(l.datum))}</span><div><div class="nm">${withName?esc(l.naam)+' <small>'+esc(l.jaar||'')+'</small>':esc(l.aantal)+' fles'+(l.aantal==1?'':'sen')}</div><div class="meta">${withName?esc(l.aantal)+' fles'+(l.aantal==1?'':'sen')+' · ':''}${who(l.door)?'door '+esc(who(l.door)):''}</div><span class="stars">${starsHtml(l.sterren||0,'data-rate-'+esc(l.id))}</span></div>${l.notitie?'<div class="note">“'+esc(l.notitie)+'”</div>':''}<div class="logb"><button class="small ghost" data-note="${esc(l.id)}">✎ ${l.notitie?'Notitie aanpassen':'Notitie toevoegen'}</button><button class="small ghost" data-undo="${esc(l.id)}">Ongedaan maken</button></div></div>`).join('');
 }
 function renderLog(){
  const ls=Object.values(logs);
@@ -534,6 +541,15 @@ $('fmDrink').addEventListener('submit',async e=>{
   const mine=d.log.filter(l=>l.wijn===w.id).sort((a,b)=>(b.ts||0)-(a.ts||0))[0];
   toast(`${n} fles${n==1?'':'sen'} ${naam(w)} afgeboekt.`,mine?()=>undoLog(mine.id):null)}catch(err){fail(err)}
 });
+let noteLog=null;
+function openNote(lid){const l=logs[lid];if(!l)return;if(!wines[l.wijn]){toast('Deze wijn staat niet meer in de kelder; de notitie kan niet aangepast worden.');return}noteLog=lid;$('noS').textContent=(l.naam||'')+' '+(l.jaar||'')+' · '+fmtD(l.datum);$('noTxt').value=l.notitie||'';$('dNote').showModal();$('noTxt').focus()}
+$('fmNote').addEventListener('submit',async e=>{
+ e.preventDefault();const l=logs[noteLog],txt=$('noTxt').value.trim();$('dNote').close();if(!l||txt===(l.notitie||''))return;
+ // Het script heeft (nog) geen aparte functie voor notities: boeking terugdraaien en meteen opnieuw boeken met dezelfde gegevens + nieuwe notitie.
+ try{await api('ongedaan',l.id)}catch(err){fail(err);return}
+ try{await api('drinken',l.wijn,l.datum,l.aantal,l.door,txt,l.sterren||0);toast('Notitie opgeslagen.')}
+ catch(err){toast('Notitie opslaan lukte niet; de fles staat terug in de kelder. Boek hem opnieuw af.')}
+});
 async function undoLog(lid){try{await api('ongedaan',lid);toast('Teruggezet in de kelder.')}catch(e){fail(e)}}
 
 const FIELDS=['vivino','vivLink','domein','wijn','jaar','kleur','land','streek','druiven','aantal','locatie','prijsBetaald','prijsMarkt','drinkvenster','bewarenTot','score','pairing','notitie'];
@@ -563,6 +579,7 @@ document.addEventListener('click',e=>{
  const cb=t.closest('[data-cat]');if(cb){catSel=catSel===cb.dataset.cat?'':cb.dataset.cat;renderCats();renderEten();return}
  const ds=t.closest('[data-dster]');if(ds){drSter=+ds.getAttribute('data-dster');$('drStars').innerHTML=starsHtml(drSter,'data-dster');return}
  const rb=[...t.closest('button')?.attributes||[]].find(a=>a.name.startsWith('data-rate-'));if(rb){const lid=rb.name.slice(10),n=+rb.value,l=Object.values(logs).find(x=>x.id.toLowerCase()===lid);if(l)api('beoordelen',l.id,l.sterren===n?0:n).then(()=>toast('Beoordeling opgeslagen.')).catch(fail);return}
+ const nb=t.closest('[data-note]');if(nb){openNote(nb.dataset.note);return}
  const un=t.closest('[data-undo]');if(un){undoLog(un.dataset.undo);return}
  if(beeldKlik(t))return;
  const r=t.closest('.row');if(r)openDetail(r.dataset.id);
