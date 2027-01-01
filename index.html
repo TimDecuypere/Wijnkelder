@@ -54,7 +54,7 @@ main{padding:22px 0 60px}
 .row.leeg{opacity:.55}
 .dot{align-self:stretch;border-radius:0 6px 6px 0}
 .th{float:left;width:30px;height:46px;object-fit:contain;margin:0 10px 0 0}
-#dtFoto{text-align:center;margin:0 0 12px}#dtFoto img{max-width:100%;max-height:260px;object-fit:contain;border-radius:10px;display:block;margin:0 auto 8px}#dtFoto button{font-size:14px;padding:6px 12px;min-height:0}
+#dtFoto{text-align:center;margin:0 0 12px}#dtFoto .fl{height:150px;width:auto}svg.th{float:left;width:22px;height:46px;margin:0 12px 0 4px}#dtFoto img{max-width:100%;max-height:260px;object-fit:contain;border-radius:10px;display:block;margin:0 auto 8px}#dtFoto button{font-size:14px;padding:6px 12px;min-height:0}
 .Rood{background:#7d1a39}.Wit{background:#e6c35c}.Rosé{background:#f19bb3}
 .nm{font-weight:600}.nm small{font-weight:400;color:var(--mute)}
 .meta{color:var(--mute);font-size:14px}
@@ -298,7 +298,7 @@ function expand(q){return norm(q).split(/[^a-z0-9]+/).filter(t=>t.length>2&&!STO
 
 function rowHtml(w,extra=''){
  const[sc,sl]=status(w);const pl=w.locatie?(PLAATS[w.locatie]||w.locatie):'';
- return `<div class="row${w.aantal>0?'':' leeg'}" tabindex="0" data-id="${esc(w.id)}"><i class="dot ${esc(w.kleur)}"></i><div>${fotoU(w)?`<img class="th" loading="lazy" alt="" onerror="this.remove()" src="${esc(fotoU(w))}">`:''}<div class="nm">${esc(naam(w))} <small>${esc(w.jaar||'')}</small></div><div class="meta">${esc([w.streek,w.land].filter(Boolean).join(', '))}${pl?' · '+esc(pl):''}<span class="chip c-${sc}">${esc(sl)}</span>${(()=>{const r=avg(w.id);return (r?` <span class="rate">★ ${r.v.toFixed(1)}</span>`:'')+(w.vivino?` <span class="meta">Vivino ${esc(w.vivino.toFixed(1))}</span>`:'')+(()=>{const o=scores(w);if(o.WA)return ` <span class="crit">WA ${fmtS(o.WA)}</span>`;const k=Object.keys(o).sort((a,b)=>o[b]-o[a])[0];return k?` <span class="crit">${k==='av'?(/av/i.test(w.score)?'gem. ':''):k+' '}${fmtS(o[k])}</span>`:''})()})()}</div>${extra}</div><div class="cnt">${esc(w.aantal||0)}<span>fles${w.aantal==1?'':'sen'}</span></div><div class="act">${w.aantal>0?`<button class="small" data-drink="${esc(w.id)}">Gedronken</button>`:''}</div></div>`;
+ return `<div class="row${w.aantal>0?'':' leeg'}" tabindex="0" data-id="${esc(w.id)}"><i class="dot ${esc(w.kleur)}"></i><div>${fotoU(w)?`<img class="th" loading="lazy" alt="" onerror="this.remove()" src="${esc(fotoU(w))}">`:flesSvg(w)}<div class="nm">${esc(naam(w))} <small>${esc(w.jaar||'')}</small></div><div class="meta">${esc([w.streek,w.land].filter(Boolean).join(', '))}${pl?' · '+esc(pl):''}<span class="chip c-${sc}">${esc(sl)}</span>${(()=>{const r=avg(w.id);return (r?` <span class="rate">★ ${r.v.toFixed(1)}</span>`:'')+(w.vivino?` <span class="meta">Vivino ${esc(w.vivino.toFixed(1))}</span>`:'')+(()=>{const o=scores(w);if(o.WA)return ` <span class="crit">WA ${fmtS(o.WA)}</span>`;const k=Object.keys(o).sort((a,b)=>o[b]-o[a])[0];return k?` <span class="crit">${k==='av'?(/av/i.test(w.score)?'gem. ':''):k+' '}${fmtS(o[k])}</span>`:''})()})()}</div>${extra}</div><div class="cnt">${esc(w.aantal||0)}<span>fles${w.aantal==1?'':'sen'}</span></div><div class="act">${w.aantal>0?`<button class="small" data-drink="${esc(w.id)}">Gedronken</button>`:''}</div></div>`;
 }
 const all=()=>Object.values(wines);
 function renderStats(){
@@ -375,7 +375,7 @@ function openDetail(id){
  const w=wines[id];if(!w)return;cur=id;
  $('dtT').textContent=naam(w);
  $('dtS').textContent=[w.jaar,w.kleur,w.streek,w.land].filter(Boolean).join(' · ');
- $('dtFoto').innerHTML=(fotoU(w)?`<img onerror="this.remove()" alt="Fles ${esc(naam(w))}" src="${esc(fotoU(w))}">`:'');
+ $('dtFoto').innerHTML=fotoU(w)?`<img onerror="this.remove()" alt="Fles ${esc(naam(w))}" src="${esc(fotoU(w))}">`:flesSvg(w,1);
  const p=pairing(w),[,sl]=status(w),v=vint(w),i=INFO[w.id],[tmp,dec]=serve(w),r=avg(w.id);
  const kv=[['Flessen',w.aantal+(w.locatie?' · '+(PLAATS[w.locatie]||w.locatie):'')],['Drinkstatus',sl],['Drinkvenster',w.drinkvenster],['Bewaren tot',w.bewarenTxt||w.bewarenTot],['Jaargang',v],['Druiven',w.druiven],['Score (tekst)',w.score],['Vivino',w.vivino?w.vivino.toFixed(1)+' / 5':''],['Onze beoordeling',r?starTxt(r.v)+' ('+r.v.toFixed(1)+', '+r.n+'×)':''],['Schenken',tmp],['Decanteren',dec],['Prijs betaald',w.prijsBetaald!=null?'€ '+w.prijsBetaald:''],['Marktprijs',w.prijsMarkt!=null?'€ '+w.prijsMarkt:''],['Notitie',w.notitie]].filter(r=>r[1]!=null&&r[1]!=='');
  const bars=i?[['Licht','Vol',i.b],...(w.kleur!=='Wit'?[['Zacht','Tanninerijk',i.t]]:[]),['Droog','Zoet',i.s],['Zacht','Fris',i.a]]:[];
@@ -503,6 +503,11 @@ function beeldKlik(t){
 }
 const API_URL='';// optioneel: plak hier je web-app-link (eindigt op /exec)
 let API=API_URL;
+const flesSvg=(w,big)=>{const k={Rood:['#5a0f26','#7d1a35'],Wit:['#c9b458','#e3d27e'],'Rosé':['#d98a8f','#efb3b5']}[w.kleur]||['#4a4a4a','#6a6a6a'];
+ const d=String(w.domein||'').replace(/^(Château|Chateau|Domaine|Bodegas?|Weingut|Tenuta|Tenute|Azienda Agricola|Marchesi|Cascina|Podere|Fattoria di|Casa|Familia|Famiglia)\s+/i,'');
+ const ini=d.split(/\s+/).filter(x=>/^[A-Za-zÀ-ÿ]/.test(x)).slice(0,2).map(x=>x[0].toUpperCase()).join('')||'•';
+ const yr=/^\d{4}$/.test(String(w.jaar))?String(w.jaar):'';
+ return `<svg class="${big?'fl':'th'}" viewBox="0 0 40 120" role="img" aria-label="Fles"><path d="M16 4h8v26c0 6 10 10 10 22v62a4 4 0 0 1-4 4H10a4 4 0 0 1-4-4V52c0-12 10-16 10-22z" fill="${k[0]}"/><path d="M12 56c0-8 4-11 6-14v70h-4a2 2 0 0 1-2-2z" fill="${k[1]}" opacity=".6"/><rect x="15" y="2" width="10" height="9" rx="1.5" fill="#2b2b2b"/><rect x="8" y="64" width="24" height="34" rx="2" fill="#f7f1e6"/><text x="20" y="81" font-size="10" font-weight="700" text-anchor="middle" fill="${k[0]}" font-family="Georgia,serif">${esc(ini)}</text><text x="20" y="93" font-size="6.5" text-anchor="middle" fill="#555" font-family="sans-serif">${yr}</text></svg>`};
 const fotoU=w=>/^https:\/\//.test(String(w.foto||''))?w.foto:'';
 const fotoTodo=()=>Object.values(wines).filter(w=>!w.foto&&/vivino\.com\/.*\/w\/\d+/.test(String(w.vivLink||''))).length;
 function fotoKnop(){const b=$('bFotos');if(b)b.hidden=!fotoTodo()}
